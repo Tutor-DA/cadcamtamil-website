@@ -233,3 +233,4 @@ html:not([data-lang='en']) .l-en, html[data-lang='en'] .l-ta { display: none !im
 @media (min-width: 1241px) { .nav a { padding: 8px 10px; font-size: 0.92rem; } .site-header .wrap { gap: 12px; } }
 @media (max-width: 380px) { .logo span { font-size: 1rem; } .logo img { width: 34px; height: 34px; } .site-header .wrap { gap: 10px; } }
 @media (min-width: 1241px) { .nav .nav-home { display: none; } }
+.founder-line { color: var(--brand-deep); font-size: 1.1rem; }
