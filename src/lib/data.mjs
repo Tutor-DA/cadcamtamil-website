@@ -11,7 +11,9 @@ export const videos = yt.videos;
 export { shortTitle, CHANNELS };
 
 /** Categories that lead to a certificate (assessed on the student portal). */
-const CERTIFICATE_KEYS = new Set(['autocad', 'solidworks', 'creo', 'nx', 'catia', 'fusion', 'gdt', 'drawing', 'cam', 'ansys']);
+// Every course has a Moodle course with a practice test per chapter, a final assessment and a certificate.
+const CERTIFICATE_KEYS = new Set(['autocad', 'solidworks', 'creo', 'nx', 'catia', 'fusion', 'gdt', 'drawing', 'cam', 'ansys',
+  'challenge', 'shorts', 'careers', 'news', 'print3d', 'more']);
 
 export const courses = yt.channels.flatMap((ch) =>
   CATEGORIES.map((cat) => {
