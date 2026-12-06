@@ -1,0 +1,55 @@
+---
+/**
+ * Weekly CAD Challenge popup: shows this week's drawing once per week per visitor (a few seconds after
+ * the page opens). Not shown on /challenge/ itself. Add ?wcc=1 to any URL to show it again (testing).
+ */
+import { link } from '../lib/url.mjs';
+import T from './T.astro';
+import { tx } from '../lib/i18n.mjs';
+---
+<dialog class="wcc-pop" aria-labelledby="wcc-pop-h">
+  <button class="wcc-x" type="button" data-close aria-label="மூடு" data-t={tx({ 'aria-label': ['மூடு', 'Close'] })}>×</button>
+  <span class="pill green"><T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /> · <span data-week></span></span>
+  <h2 id="wcc-pop-h"><T ta="இந்த வாரத்தின் Drawing" en="This week's drawing" /></h2>
+  <a class="wcc-img" href={link('/challenge/')}><img alt="" data-img /></a>
+  <p class="wcc-title" data-title></p>
+  <p class="wcc-text"><T ta="இந்த drawing-ஐ உங்களுக்குப் பிடித்த CAD software-இல் (AutoCAD, SolidWorks, Creo, Fusion 360…) வரைந்து பயிற்சி செய்யுங்கள். ஒவ்வொரு திங்கட்கிழமையும் புதிய challenge." en="Model this drawing in your favourite CAD software (AutoCAD, SolidWorks, Creo, Fusion 360…). A new challenge every Monday." /></p>
+  <div class="wcc-actions">
+    <a class="btn" href={link('/challenge/')}><T ta="Challenge-ஐ ஏற்கிறேன் →" en="Take the challenge →" /></a>
+    <button class="btn ghost" type="button" data-close><T ta="பின்னர்" en="Later" /></button>
+  </div>
+</dialog>
+
+<script>
+  import { loadManifest, weekIndex, drawingFor, src } from '../lib/challenge-client';
+  const dlg = document.querySelector('.wcc-pop') as HTMLDialogElement | null;
+  const KEY = 'cct-wcc-seen';
+  const force = new URLSearchParams(location.search).has('wcc');
+  const onChallengePage = /\/challenge\/?$/.test(location.pathname);
+
+  async function show() {
+    if (!dlg || typeof dlg.showModal !== 'function') return;
+    const m = await loadManifest();
+    if (!m.items.length) return;
+    const week = weekIndex(m.start);
+    let seen: string | null = null;
+    try { seen = localStorage.getItem(KEY); } catch {}
+    if (!force && seen === String(week)) return;
+    const d = drawingFor(m, week);
+    (dlg.querySelector('[data-week]') as HTMLElement).innerHTML =
+      `<span class="l-ta" lang="ta">வாரம் ${week + 1}</span><span class="l-en" lang="en">Week ${week + 1}</span>`;
+    const img = dlg.querySelector('[data-img]') as HTMLImageElement;
+    img.src = src(d);
+    img.alt = d.title;
+    (dlg.querySelector('[data-title]') as HTMLElement).textContent = d.title;
+    const mark = () => { try { localStorage.setItem(KEY, String(week)); } catch {} };
+    dlg.addEventListener('close', mark, { once: true });
+    dlg.querySelectorAll('a').forEach((a) => a.addEventListener('click', mark, { once: true }));
+    dlg.showModal();
+  }
+
+  dlg?.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dlg.close()));
+  // Close when the dark area outside the box is pressed.
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  if (!onChallengePage) setTimeout(() => { show().catch(() => {}); }, force ? 300 : 4000);
+</script>

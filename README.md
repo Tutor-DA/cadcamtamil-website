@@ -30,6 +30,14 @@ Every page carries both languages; CSS shows one. Tamil is the default (`<html l
 - Pages pass `titleTa` / `descriptionTa` to `Base`; meta tags use the Tamil text.
 - Video titles and descriptions come from YouTube and are shown as they are.
 
+## Weekly CAD Challenge (popup every week)
+
+- Each Monday (IST) a new drawing becomes "this week's challenge". Week 1 = 30 Nov 2026 (`CHALLENGE_START` in `src/lib/challenge.mjs`).
+- Visitors see it in a popup a few seconds after opening any page, once per week (remembered in their browser). Page: `/challenge/` (this week, download, previous 12 weeks).
+- **Add the drawings:** put the image files in `public/challenge/drawings/`, named in order: `001-flange.png`, `002-bracket.png` … `200-….png`. The name after the number is the title. After the last drawing it starts again from the first.
+- Until that folder has images, the challenge uses the Weekly CAD Challenge YouTube videos.
+- Test the popup any time with `?wcc=1` on a URL.
+
 ## Moodle course links (placeholders for now)
 
 Every **Enrol** / **Student login** button goes to the common link

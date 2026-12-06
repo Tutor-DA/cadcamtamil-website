@@ -234,3 +234,22 @@ html:not([data-lang='en']) .l-en, html[data-lang='en'] .l-ta { display: none !im
 @media (max-width: 380px) { .logo span { font-size: 1rem; } .logo img { width: 34px; height: 34px; } .site-header .wrap { gap: 10px; } }
 @media (min-width: 1241px) { .nav .nav-home { display: none; } }
 .founder-line { color: var(--brand-deep); font-size: 1.1rem; }
+
+/* Weekly CAD Challenge: popup + page */
+.wcc-pop { border: 0; border-radius: var(--radius); padding: 22px; width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 20px 60px rgba(0,0,0,.3); text-align: center; position: relative; }
+.wcc-pop::backdrop { background: rgba(40, 20, 10, .55); }
+.wcc-pop h2 { font-family: var(--font-brand); font-weight: 400; color: var(--brand-deep); margin: 10px 0 12px; font-size: 1.6rem; }
+.wcc-pop h2 .l-ta { font-family: 'Noto Sans Tamil', var(--font); font-weight: 700; font-size: 1.35rem; }
+.wcc-img { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.wcc-img img { width: 100%; max-height: 46vh; object-fit: contain; }
+.wcc-title { font-weight: 700; margin: 10px 0 4px; }
+.wcc-text { color: var(--muted); font-size: .92rem; margin: 0 0 14px; }
+.wcc-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.wcc-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 1.8rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.wcc-page { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+.wcc-now { text-align: center; }
+.wcc-now img { width: 100%; max-height: 70vh; object-fit: contain; background: #fff; border-radius: 12px; border: 1px solid var(--border); margin: 6px 0 16px; }
+.wcc-next { color: var(--muted); margin: 14px 0 0; font-weight: 600; }
+.wcc-thumb { background: #fff; } .wcc-thumb img { object-fit: contain !important; }
+@media (max-width: 800px) { .wcc-page { grid-template-columns: 1fr; } }
+.wcc-x:focus:not(:focus-visible) { outline: none; }

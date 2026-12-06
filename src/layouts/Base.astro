@@ -7,6 +7,7 @@ import '@fontsource/noto-sans-tamil/700.css';
 import '../styles/global.css';
 import { SITE } from '../config.mjs';
 import T from '../components/T.astro';
+import ChallengePopup from '../components/ChallengePopup.astro';
 import { tx, HEAD_SCRIPT, BODY_SCRIPT } from '../lib/i18n.mjs';
 
 interface Props {
@@ -114,7 +115,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
             <ul>
               <li><a href={link("/courses/")}><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></a></li>
               <li><a href={link("/videos/")}><T ta="வீடியோ நூலகம்" en="Video library" /></a></li>
-              <li><a href={link("/courses/challenge/")}><T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /></a></li>
+              <li><a href={link("/challenge/")}><T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /></a></li>
               <li><a href={link("/certification/")}><T ta="சான்றிதழ் பெறுக" en="Get certified" /></a></li>
             </ul>
           </div>
@@ -156,6 +157,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
       </a>
     )}
 
+    <ChallengePopup />
     <script is:inline set:html={BODY_SCRIPT} />
     <script>
       const btn = document.querySelector('.menu-btn');

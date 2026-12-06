@@ -1,0 +1,80 @@
+---
+import { link } from '../../lib/url.mjs';
+import Base from '../../layouts/Base.astro';
+import T from '../../components/T.astro';
+import { drawings } from '../../lib/challenge.mjs';
+---
+<Base title="Weekly CAD Challenge" titleTa="வாராந்திர CAD Challenge" description="A new CAD practice drawing every Monday. Model it in AutoCAD, SolidWorks, Creo, Fusion 360 or any CAD software." descriptionTa="ஒவ்வொரு திங்கட்கிழமையும் புதிய CAD பயிற்சி drawing. AutoCAD, SolidWorks, Creo, Fusion 360 அல்லது எந்த CAD software-இலும் வரைந்து பழகுங்கள்.">
+  <section class="course-hero">
+    <div class="wrap">
+      <div class="crumbs"><a href={link('/')}><T ta="முகப்பு" en="Home" /></a> › <T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /></div>
+      <h1><T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /></h1>
+      <p><T ta={`ஒவ்வொரு திங்கட்கிழமையும் புதிய drawing. ${drawings.length} drawings, வாரத்துக்கு ஒன்று.`} en={`A new drawing every Monday. ${drawings.length} drawings, one a week.`} /></p>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap wcc-page">
+      <div class="wcc-now panel" id="wcc-now" aria-live="polite">
+        <span class="pill green" id="wcc-week"><T ta="ஏற்றுகிறது…" en="Loading…" /></span>
+        <h2 class="section" id="wcc-title"></h2>
+        <a id="wcc-full" target="_blank" rel="noopener"><img id="wcc-img" alt="" /></a>
+        <div class="wcc-actions">
+          <a class="btn" id="wcc-dl" download><T ta="Drawing-ஐப் பதிவிறக்கு" en="Download drawing" /></a>
+          <a class="btn ghost" id="wcc-video" hidden><T ta="வீடியோவைப் பார்க்க" en="Watch the video" /></a>
+        </div>
+        <p class="wcc-next" id="wcc-next"></p>
+      </div>
+      <div class="panel">
+        <h3><T ta="எப்படிப் பங்கேற்பது?" en="How to take part" /></h3>
+        <ol>
+          <li><T ta="இந்த வாரத்தின் drawing-ஐப் பதிவிறக்குங்கள் அல்லது திரையில் பாருங்கள்." en="Download this week's drawing or open it on screen." /></li>
+          <li><T ta="உங்களுக்குப் பிடித்த CAD software-இல் 3D model அல்லது 2D drawing வரையுங்கள்." en="Model it in 3D, or draw it in 2D, in any CAD software." /></li>
+          <li><T ta="அடுத்த திங்கட்கிழமை புதிய challenge வரும். வாரம் தவறாமல் பயிற்சி செய்யுங்கள்!" en="A new challenge arrives next Monday. Practise every week!" /></li>
+        </ol>
+        <a class="btn ghost small" href={link('/courses/challenge/')}><T ta="Challenge தீர்வு வீடியோக்கள் →" en="Challenge solution videos →" /></a>
+      </div>
+    </div>
+  </section>
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="section"><T ta="முந்தைய வாரங்கள்" en="Previous weeks" /></h2>
+      <div class="grid" id="wcc-past" style="margin-top:18px"></div>
+      <p id="wcc-none" style="color:var(--muted)" hidden><T ta="இதுதான் முதல் வாரம். அடுத்த வாரம் முதல் இங்கே முந்தைய challenges வரும்." en="This is the first week. Past challenges will appear here from next week." /></p>
+    </div>
+  </section>
+  <script>
+    import { loadManifest, weekIndex, drawingFor, src, nextWeekStart, BASE } from '../../lib/challenge-client';
+    const $ = (id: string) => document.getElementById(id)!;
+    const t = (ta: string, en: string) => `<span class="l-ta" lang="ta">${ta}</span><span class="l-en" lang="en">${en}</span>`;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    loadManifest().then((m) => {
+      if (!m.items.length) return;
+      const week = weekIndex(m.start);
+      const d = drawingFor(m, week);
+      $('wcc-week').innerHTML = t(`வாரம் ${week + 1}`, `Week ${week + 1}`);
+      $('wcc-title').textContent = d.title;
+      const img = $('wcc-img') as HTMLImageElement;
+      img.src = src(d);
+      img.alt = d.title;
+      ($('wcc-full') as HTMLAnchorElement).href = src(d);
+      const dl = $('wcc-dl') as HTMLAnchorElement;
+      if (d.video) {
+        dl.hidden = true;
+        const v = $('wcc-video') as HTMLAnchorElement;
+        v.href = `${BASE}/watch/${d.video}/`;
+        v.hidden = false;
+      } else {
+        dl.href = src(d);
+      }
+      const next = nextWeekStart(m.start, week);
+      const opts: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' };
+      $('wcc-next').innerHTML = t(`அடுத்த challenge: ${next.toLocaleDateString('ta-IN', opts)}`, `Next challenge: ${next.toLocaleDateString('en-IN', opts)}`);
+      const past = [];
+      for (let w = week - 1; w >= 0 && past.length < 12; w--) past.push([w, drawingFor(m, w)] as const);
+      $('wcc-none').hidden = past.length > 0;
+      $('wcc-past').innerHTML = past
+        .map(([w, p]) => `<a class="card" href="${src(p)}" target="_blank" rel="noopener"><div class="thumb wcc-thumb"><img src="${src(p)}" alt="" loading="lazy"></div><div class="body"><span class="pill">${t(`வாரம் ${w + 1}`, `Week ${w + 1}`)}</span><h3>${esc(p.title)}</h3></div></a>`)
+        .join('');
+    });
+  </script>
+</Base>
