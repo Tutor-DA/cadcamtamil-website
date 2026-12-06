@@ -4,6 +4,7 @@ export const SITE = {
   url: 'https://www.cadcamtamil.in',
   tagline: 'A revolution in engineering',
   taglineTa: 'பொறியியலில் ஒரு புரட்சி',
+  // Not shown at present (client, 6 Dec 2026: no suitable English wording yet). Kept for later.
   slogan: 'தமிழ் மொழியில் கற்போம், பொறியியலில் ஒரு புரட்சி செய்வோம்',
   sloganEn: "Let's learn in Tamil and bring a revolution in engineering",
   description:
