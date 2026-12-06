@@ -63,7 +63,7 @@ h2.section { font-family: var(--font-brand); font-weight: 400; font-size: clamp(
 .hero .wrap.stats-wrap { display: block; }
 .hero .wrap:not(.stats-wrap) { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
 .hero h1 { font-family: var(--font-brand); font-weight: 400; font-size: clamp(2.6rem, 6vw, 4.2rem); color: var(--brand); margin: 6px 0 4px; }
-.hero .tag { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 800; margin: 0; }
+.hero .tag { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 800; margin: 0 0 14px; }
 .hero .tag-ta { font-size: clamp(1.1rem, 2.2vw, 1.45rem); font-weight: 700; color: var(--brand-deep); margin: 2px 0 14px; }
 .hero .slogan { background: #fff; border-left: 5px solid var(--brand); padding: 12px 16px; border-radius: 12px; box-shadow: var(--shadow); font-weight: 600; max-width: 560px; }
 .hero .slogan small { display: block; color: var(--muted); font-weight: 500; }
