@@ -23,7 +23,7 @@
 [hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--brand-deep); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .ta { font-family: 'Noto Sans Tamil', var(--font); }
@@ -76,7 +76,7 @@ h2.section { font-family: var(--font-brand); font-weight: 400; font-size: clamp(
 @keyframes owl-drop { from { transform: translateY(-60px) scale(0.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes owl-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .owl-stage img { animation: none; } }
-@media (max-width: 860px) { .hero .wrap:not(.stats-wrap) { grid-template-columns: 1fr; } .owl-stage { order: -1; max-width: 220px; margin: 0 auto; } .hero { padding-top: 28px; } }
+@media (max-width: 860px) { .hero .wrap:not(.stats-wrap) { grid-template-columns: 1fr; } .owl-stage { order: -1; width: 150px; margin: 0 auto -6px; } .owl-stage img { width: 100%; } .hero { padding-top: 20px; } .hero .wrap:not(.stats-wrap) { gap: 8px; text-align: center; } .hero .slogan { text-align: left; } .hero .ctas { justify-content: center; } }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 34px; }
 .stat { background: #fff; border-radius: var(--radius); padding: 16px; text-align: center; box-shadow: var(--shadow); }
@@ -127,7 +127,8 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(200, 67
 .course-hero p { margin: 6px 0 0; font-size: 1.1rem; }
 .course-hero .facts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .course-hero .facts span { background: rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
-.layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; padding: 32px 0 56px; }
+.layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; padding-top: 32px; padding-bottom: 56px; }
+.layout > * { min-width: 0; }
 @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
 .side { position: sticky; top: 88px; display: grid; gap: 16px; }
 .cert-card { background: #fff; border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border-top: 6px solid var(--brand); }
@@ -197,8 +198,22 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(200, 67
 .site-footer h4 { color: #fff; margin: 0 0 10px; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .site-footer .fine { border-top: 1px solid #4a3326; margin-top: 30px; padding-top: 16px; font-size: 0.85rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: #cbb8ad; }
-@media (max-width: 860px) { .site-footer .cols { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) { .site-footer .cols { grid-template-columns: 1fr 1fr; } .site-footer .cols > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 480px) { .site-footer .cols { grid-template-columns: 1fr; } .site-footer .fine { flex-direction: column; } }
 .social { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .social a { background: #3b261b; padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
 .wa-float { position: fixed; right: 18px; bottom: 18px; z-index: 60; width: 56px; height: 56px; border-radius: 50%; background: #25d366; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
 .wa-float svg { width: 30px; height: 30px; fill: #fff; }
+@media (max-width: 640px) {
+  .wa-float { width: 48px; height: 48px; right: 12px; bottom: 12px; }
+  .wa-float svg { width: 26px; height: 26px; }
+  section.block { padding: 40px 0; }
+  .side { position: static; }
+  .playlist > summary img { width: 96px; }
+  .playlist li img { width: 80px; }
+  .course-hero { padding: 28px 0 26px; }
+  .cta-band { padding: 24px; }
+  .panel, .cert-card { padding: 18px; }
+  .founder { grid-template-columns: 88px 1fr; }
+  .founder img { width: 88px; height: 88px; }
+}

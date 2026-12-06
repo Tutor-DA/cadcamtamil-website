@@ -30,8 +30,8 @@ const ld = {
   <div class="wrap layout watch">
     <div>
       <div class="crumbs" style="color:var(--muted)">
-        <a href={link("/")}>Home</a> ›
-        {home ? <><a href={link(`/courses/${home.course.id}/`)}>{home.course.name}</a> › {shortTitle(home.playlist.title)}</> : <a href={link("/videos/")}>Videos</a>}
+        <a href={link("/")}>Home</a>{" › "}
+        {home ? <><a href={link(`/courses/${home.course.id}/`)}>{home.course.name}</a>{" › "}{shortTitle(home.playlist.title)}</> : <a href={link("/videos/")}>Videos</a>}
       </div>
       <div class="player" data-id={id}>
         <button type="button" aria-label={`Play: ${v.title}`} style={`background-image:url(${thumbHi})`}></button>
