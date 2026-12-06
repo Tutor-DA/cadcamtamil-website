@@ -30,7 +30,7 @@ const DELAY = 2000;
       <p class="opening">{course ? <>Opening <b>{course}</b></> : 'Opening the student portal'}</p>
       <div class="powered">
         <span>Powered by</span>
-        <div class="tda"><img src={link('/img/tutorda-icon.png')} alt="" width="64" height="64" /><b>TutorDA</b></div>
+        <div class="tda"><img src={link('/img/tutorda-logo.webp')} alt="TutorDA" width="320" height="77" /></div>
       </div>
       <div class="bar" aria-hidden="true"><i></i></div>
       <a class="continue" href={to}>Continue now →</a>
@@ -46,7 +46,7 @@ const DELAY = 2000;
       .opening b { color: var(--text); }
       .powered span { display: block; text-transform: uppercase; letter-spacing: 3px; font-size: .78rem; font-weight: 700; color: var(--muted); }
       .tda { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; animation: pop .6s .2s cubic-bezier(.3,1.5,.5,1) both; }
-      .tda img { width: 64px; height: 64px; }
+      .tda img { width: min(320px, 70vw); height: auto; }
       .tda b { font-family: var(--font); font-weight: 800; font-size: 2.5rem; color: #f26b1d; letter-spacing: -.5px; }
       .bar { width: 220px; height: 5px; border-radius: 3px; background: var(--brand-soft); margin: 26px auto 18px; overflow: hidden; }
       .bar i { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: left; animation: fill 2s linear both; }
