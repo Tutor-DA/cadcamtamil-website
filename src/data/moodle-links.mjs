@@ -1,40 +1,41 @@
 /**
  * Certificate courses on TutorDA Moodle.
  *
- * Today every course button goes to the common Moodle login page, where the learner signs in
- * (or creates an account) and self-enrols. When a course is created on moodle.tutorda.org,
- * paste its link next to the course key below, e.g.
- *   autocad: 'https://moodle.tutorda.org/course/view.php?id=123',
- * and that course's button goes straight there. Empty = the common link.
+ * Every website course has its own course in the CAD-CAM Tamil category on moodle.tutorda.org
+ * (video lessons, a practice test per chapter, a final assessment and a certificate). The button opens
+ * that course; Moodle asks the learner to sign in (or create an account) and self-enrol.
+ * A course key missing here falls back to the common login link.
  */
 export const MOODLE_HOME = 'https://moodle.tutorda.org';
 export const MOODLE_DEFAULT = 'https://moodle.tutorda.org/login/index.php';
 
 export const MOODLE_COURSE_LINKS = {
-  // Tamil courses
-  autocad: '',
-  solidworks: '',
-  creo: '',
-  nx: '',
-  catia: '',
-  fusion: '',
-  gdt: '',
-  drawing: '',
-  cam: '',
-  ansys: '',
-  print3d: '',
-  challenge: '',
+  // Tamil courses (CAD-CAM Tamil category on moodle.tutorda.org)
+  autocad: 'https://moodle.tutorda.org/course/view.php?id=323',
+  solidworks: 'https://moodle.tutorda.org/course/view.php?id=324',
+  creo: 'https://moodle.tutorda.org/course/view.php?id=325',
+  nx: 'https://moodle.tutorda.org/course/view.php?id=326',
+  catia: 'https://moodle.tutorda.org/course/view.php?id=322',
+  fusion: 'https://moodle.tutorda.org/course/view.php?id=327',
+  gdt: 'https://moodle.tutorda.org/course/view.php?id=328',
+  drawing: 'https://moodle.tutorda.org/course/view.php?id=329',
+  cam: 'https://moodle.tutorda.org/course/view.php?id=330',
+  ansys: 'https://moodle.tutorda.org/course/view.php?id=331',
+  challenge: 'https://moodle.tutorda.org/course/view.php?id=332',
+  shorts: 'https://moodle.tutorda.org/course/view.php?id=338',
+  careers: 'https://moodle.tutorda.org/course/view.php?id=339',
+  news: 'https://moodle.tutorda.org/course/view.php?id=340',
+  more: 'https://moodle.tutorda.org/course/view.php?id=341',
   // English courses
-  'en-autocad': '',
-  'en-solidworks': '',
-  'en-creo': '',
-  'en-nx': '',
-  'en-catia': '',
-  'en-fusion': '',
-  'en-gdt': '',
-  'en-drawing': '',
-  'en-cam': '',
-  'en-ansys': '',
+  'en-autocad': 'https://moodle.tutorda.org/course/view.php?id=333',
+  'en-solidworks': 'https://moodle.tutorda.org/course/view.php?id=334',
+  'en-creo': 'https://moodle.tutorda.org/course/view.php?id=335',
+  'en-ansys': 'https://moodle.tutorda.org/course/view.php?id=336',
+  'en-challenge': 'https://moodle.tutorda.org/course/view.php?id=337',
+  'en-shorts': 'https://moodle.tutorda.org/course/view.php?id=342',
+  'en-careers': 'https://moodle.tutorda.org/course/view.php?id=343',
+  'en-news': 'https://moodle.tutorda.org/course/view.php?id=344',
+  'en-print3d': 'https://moodle.tutorda.org/course/view.php?id=345',
 };
 
 export function moodleLink(courseId) {
