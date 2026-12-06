@@ -3,7 +3,7 @@
  * Same grouping as the mobile app: one course per (language, category) with at least one playlist.
  */
 import yt from '../data/youtube.json' with { type: 'json' };
-import { CATEGORIES, CHANNELS, shortTitle } from '../data/categories.mjs';
+import { CATEGORIES, CHANNELS, categoryOf, shortTitle } from '../data/categories.mjs';
 import { moodleLink } from '../data/moodle-links.mjs';
 
 export const youtube = yt;
@@ -15,13 +15,47 @@ export { shortTitle, CHANNELS };
 const CERTIFICATE_KEYS = new Set(['autocad', 'solidworks', 'creo', 'nx', 'catia', 'fusion', 'gdt', 'drawing', 'cam', 'ansys',
   'challenge', 'shorts', 'careers', 'news', 'print3d', 'more']);
 
+/**
+ * Videos in no playlist ("loose") go to the category of their title, or, when that gives "more", of their title and the
+ * first 200 characters of their description. LOOSE_FIX overrides the few that a description hashtag puts in the wrong
+ * course (greetings and car clips tagged #challenge, the 'Cero 22' typo, '#3dprinting').
+ */
+const LOOSE_FIX = {
+  creo: ['1FPlM32a5A8'],
+  print3d: ['9fo1JHch--c'],
+  more: ['AvEqs38QMTo', 'jt0-slKaAxo', 'P1e-HfJAWb4', '1gRP9KP5jwQ', 'ZIWzhFHKl2M', 'Yob2Lpbj1mg', 'dtTyoUU2_-w', 'EuEBwHK02NI',
+    'I2QomEQ-syw', 'c9GDvbP_Mgk', 'ExpeGdhXYi4', '6J0uYzm0VFQ', 'mBb-FwSzciY', 'SUlqakD3wlg', 'oMNiRr2AWnM', 'Qkg4LBqz7GY',
+    'zFGL7NskNlU', 'qmMK5pxJKAM', 'vgIZDyeFhXg'],
+};
+const fixOf = new Map(Object.entries(LOOSE_FIX).flatMap(([key, ids]) => ids.map((id) => [id, key])));
+const inPlaylist = new Set(yt.channels.flatMap((ch) => ch.playlists.flatMap((p) => p.videos)));
+const looseKey = (v) => {
+  if (fixOf.has(v.id)) return fixOf.get(v.id);
+  const key = categoryOf(v.title);
+  return key === 'more' ? categoryOf(`${v.title} ${(v.description ?? '').slice(0, 200)}`) : key;
+};
+/** Course id of every loose video (`<key>` for Tamil, `en-<key>` for English), oldest first. */
+export const looseCourse = Object.fromEntries(Object.values(yt.videos)
+  .filter((v) => !inPlaylist.has(v.id))
+  .sort((a, b) => a.published.localeCompare(b.published))
+  .map((v) => [v.id, v.lang === 'ta' ? looseKey(v) : `en-${looseKey(v)}`]));
+
 export const courses = yt.channels.flatMap((ch) =>
   CATEGORIES.map((cat) => {
+    const id = ch.lang === 'ta' ? cat.key : `en-${cat.key}`;
     const playlists = ch.playlists
       .filter((p) => p.category === cat.key)
       .sort((a, b) => b.videos.length - a.videos.length);
+    // The loose videos make one more chapter, after the real playlists.
+    const loose = Object.keys(looseCourse).filter((v) => looseCourse[v] === id);
+    if (loose.length) {
+      playlists.push({
+        id: `loose-${id}`, category: cat.key, description: '', videos: loose, thumb: yt.videos[loose.at(-1)].thumb,
+        title: cat.key === 'more' ? cat.name : `More ${cat.name} videos`,
+        titleTa: cat.key === 'more' ? cat.nameTa : `மேலும் ${cat.nameTa} வீடியோக்கள்`,
+      });
+    }
     const ids = [...new Set(playlists.flatMap((p) => p.videos))];
-    const id = ch.lang === 'ta' ? cat.key : `en-${cat.key}`;
     return {
       id,
       key: cat.key,

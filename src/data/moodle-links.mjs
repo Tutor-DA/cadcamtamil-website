@@ -26,6 +26,7 @@ export const MOODLE_COURSE_LINKS = {
   careers: 'https://moodle.tutorda.org/course/view.php?id=339',
   news: 'https://moodle.tutorda.org/course/view.php?id=340',
   more: 'https://moodle.tutorda.org/course/view.php?id=341',
+  print3d: 'https://moodle.tutorda.org/course/view.php?id=346',
   // English courses
   'en-autocad': 'https://moodle.tutorda.org/course/view.php?id=333',
   'en-solidworks': 'https://moodle.tutorda.org/course/view.php?id=334',
@@ -36,6 +37,10 @@ export const MOODLE_COURSE_LINKS = {
   'en-careers': 'https://moodle.tutorda.org/course/view.php?id=343',
   'en-news': 'https://moodle.tutorda.org/course/view.php?id=344',
   'en-print3d': 'https://moodle.tutorda.org/course/view.php?id=345',
+  'en-nx': 'https://moodle.tutorda.org/course/view.php?id=347',
+  'en-catia': 'https://moodle.tutorda.org/course/view.php?id=348',
+  'en-cam': 'https://moodle.tutorda.org/course/view.php?id=349',
+  'en-more': 'https://moodle.tutorda.org/course/view.php?id=350',
 };
 
 export function moodleLink(courseId) {

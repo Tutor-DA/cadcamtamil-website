@@ -13,6 +13,7 @@ const { id } = Astro.params;
 const v = videos[id];
 const home = videoHome(id);
 const list = home?.playlist.videos ?? [];
+const pl = home?.playlist;
 const idx = list.indexOf(id);
 const prev = idx > 0 ? videos[list[idx - 1]] : null;
 const next = idx >= 0 && idx < list.length - 1 ? videos[list[idx + 1]] : null;
@@ -33,7 +34,7 @@ const ld = {
     <div>
       <div class="crumbs" style="color:var(--muted)">
         <a href={link("/")}><T ta="முகப்பு" en="Home" /></a>{" › "}
-        {home ? <><a href={link(`/courses/${home.course.id}/`)}><T ta={home.course.nameTa} en={home.course.name} /></a>{" › "}{shortTitle(home.playlist.title)}</> : <a href={link("/videos/")}><T ta="வீடியோக்கள்" en="Videos" /></a>}
+        {home ? <><a href={link(`/courses/${home.course.id}/`)}><T ta={home.course.nameTa} en={home.course.name} /></a>{" › "}{pl?.titleTa ? <T ta={pl.titleTa} en={pl.title} /> : pl && shortTitle(pl.title)}</> : <a href={link("/videos/")}><T ta="வீடியோக்கள்" en="Videos" /></a>}
       </div>
       <div class="player" data-id={id}>
         <button type="button" aria-label={`இயக்கு: ${v.title}`} data-t={tx({ 'aria-label': [`இயக்கு: ${v.title}`, `Play: ${v.title}`] })} style={`background-image:url(${thumbHi})`}></button>
@@ -50,7 +51,7 @@ const ld = {
       {home?.course.certificate ? <CertCard course={home.course} /> : <CertCard />}
       {list.length > 1 && (
         <div class="up-next">
-          <h3>{shortTitle(home.playlist.title)} · <T ta={`${list.length} வீடியோக்கள்`} en={`${list.length} videos`} /></h3>
+          <h3>{pl?.titleTa ? <T ta={pl.titleTa} en={pl.title} /> : pl && shortTitle(pl.title)} · <T ta={`${list.length} வீடியோக்கள்`} en={`${list.length} videos`} /></h3>
           {list.map((vid) => videos[vid] && (
             <a href={link(`/watch/${vid}/`)} class={vid === id ? 'now' : undefined}><img src={videos[vid].thumb} alt="" loading="lazy" width="100" height="56" /><span>{videos[vid].title}</span></a>
           ))}
