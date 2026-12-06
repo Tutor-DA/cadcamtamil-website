@@ -4,51 +4,285 @@ import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import { SITE } from '../config.mjs';
 import { totals } from '../lib/data.mjs';
+
+// Design "M" (Dec 2026), after the Octagos about page on Awwwards: brown hero with a line drawing of a
+// CAD flange, the aim as a split card (animated motto + owl), "15+ years", founders, strengths as a bento
+// with a counting 1,339+ video tile. Same text as before, plus "15+ years" and the co-founder intro the client asked for.
 const n = totals.videos.toLocaleString('en-IN');
+
+// Isometric line drawing of a flanged part, drawn in code (used in the hero and, faintly, behind the motto).
+const flange = (cls) => {
+  const cx = 410, cy = 150;
+  let s = '';
+  for (let k = 0; k < 7; k++) s += `<ellipse cx="${cx}" cy="${cy + k * 9}" rx="300" ry="110"/>`;
+  for (let k = 0; k < 9; k++) s += `<ellipse cx="${cx}" cy="${cy - 70 + k * 9}" rx="150" ry="55"/>`;
+  s += `<ellipse cx="${cx}" cy="${cy - 72}" rx="80" ry="29" class="f"/>`;
+  for (let j = 0; j < 8; j++) {
+    const t = (j * Math.PI) / 4;
+    s += `<ellipse cx="${(cx + 225 * Math.cos(t)).toFixed(1)}" cy="${(cy + 82 * Math.sin(t)).toFixed(1)}" rx="20" ry="7.5"/>`;
+  }
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="390" ry="150" class="o"/><ellipse cx="${cx}" cy="${cy}" rx="460" ry="190" class="o2"/>`;
+  return `<svg class="${cls}" viewBox="0 0 820 260" aria-hidden="true" focusable="false">${s}</svg>`;
+};
+
+const motto = [
+  ['கற்போம்.', 'Learn.'],
+  ['பயிற்சி செய்வோம்.', 'Practice.'],
+  ['புதுமை படைப்போம்.', 'Innovate.'],
+  ['எங்களுடன் வளருங்கள்!', 'Grow with us!'],
+];
+
+const strengths = [
+  { icon: 'ab-globe', ta: 'சர்வதேச மாணவர்கள் உட்பட, 10 ஆண்டுகளுக்கும் மேலாக online மற்றும் offline பயிற்சி', en: 'Online and offline training, including international students, for more than 10 years' },
+  { icon: 'ab-screen', ta: 'கருத்தரங்குகள் மற்றும் சர்வதேச webinars', en: 'Seminars and international webinars' },
+  { icon: 'ab-tool', ta: 'CAD/CAM/CAE freelance சேவைகள்', en: 'CAD/CAM/CAE freelance services' },
+];
+const videosTa = `AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production மற்றும் engineering drawing, reverse engineering, தொழில்நுட்பச் செய்திகள் குறித்து ${n}+ இலவச வீடியோ பாடங்கள்`;
+const videosEn = `${n}+ free video lessons on AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production and engineering drawing, reverse engineering and technology news`;
 ---
 <Base title="About us" titleTa="எங்களைப் பற்றி" description="Cad Cam Tamil teaches CAD, CAM and CAE software in Tamil to ITI, diploma and engineering students and professionals." descriptionTa="ITI, Diploma, Engineering மாணவர்களுக்கும் professionals-க்கும் Cad Cam Tamil தமிழில் CAD, CAM, CAE software கற்றுத் தருகிறது.">
-  <section class="course-hero">
-    <div class="wrap">
-      <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <T ta="எங்களைப் பற்றி" en="About" /></div>
-      <h1><T ta="Cad Cam Tamil பற்றி" en="About Cad Cam Tamil" /></h1>
-      <p><T ta="CAD CAM Tamil க்கு வரவேற்கிறோம்." en="Welcome to Cad Cam Tamil." /></p>
-    </div>
-  </section>
-  <section class="block">
-    <div class="wrap two">
-      <div class="prose">
-        <h2 class="section"><T ta="எங்கள் நோக்கம்" en="Our aim" /></h2>
-        <p class="ta" style="font-weight:600">எங்கள் நோக்கம் பொறியியல் மாணவர்களுக்கு CAD, CAM &amp; CAE மென்பொருள் பயிற்சி தமிழ் மொழியில் கொடுக்க வேண்டும் என்பதே.</p>
-        <p><T ta="ITI, Diploma, Engineering மாணவர்களுக்கும் பணிபுரியும் professionals-க்கும் CAD, CAM, CAE software-களில் professional பயிற்சி அளிக்கிறோம்." en="We provide professional training in CAD, CAM, and CAE software for ITI, diploma, and engineering students, as well as working professionals." /></p>
-        <p><T ta="உங்கள் சொந்த மொழியில் கற்று, நடைமுறைத் திறன்களை வளர்த்து, சமீபத்திய software மற்றும் தொழில்துறைப் போக்குகளுடன் முன்னேறுங்கள்." en="Learn in your own language, develop practical skills, and stay up to date with the latest software and industry trends." /></p>
-        <p class="founder-line"><b><T ta="கற்போம். பயிற்சி செய்வோம். புதுமை படைப்போம். எங்களுடன் வளருங்கள்!" en="Learn. Practice. Innovate. Grow with us!" /></b></p>
-        <h2 class="section" style="margin-top:28px"><T ta="எங்கள் குழு" en="Our team" /></h2>
-        <p><T ta="இரண்டு CAD/CAM பொறியாளர்கள் கொண்ட குழு: Autodesk மற்றும் SOLIDWORKS Certified Professional, PTC Authorised Trainer. இந்தியாவிலும் வளைகுடா நாடுகளிலும் 15 ஆண்டுகளுக்கும் மேலான CAD/CAM/CAE தொழில்துறை மற்றும் கற்பித்தல் அனுபவம்." en="A team of two CAD/CAM engineers: an Autodesk and SOLIDWORKS certified professional and PTC authorised trainer, with more than 15 years of CAD/CAM/CAE industry and teaching experience in India and the Gulf." /></p>
-        <h3><T ta="எங்கள் பலங்கள்" en="Our strengths" /></h3>
-        <ul>
-          <li><T ta="சர்வதேச மாணவர்கள் உட்பட, 10 ஆண்டுகளுக்கும் மேலாக online மற்றும் offline பயிற்சி" en="Online and offline training, including international students, for more than 10 years" /></li>
-          <li><T ta="கருத்தரங்குகள் மற்றும் சர்வதேச webinars" en="Seminars and international webinars" /></li>
-          <li><T ta="CAD/CAM/CAE freelance சேவைகள்" en="CAD/CAM/CAE freelance services" /></li>
-          <li><T ta={`AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production மற்றும் engineering drawing, reverse engineering, தொழில்நுட்பச் செய்திகள் குறித்து ${n}+ இலவச வீடியோ பாடங்கள்`} en={`${n}+ free video lessons on AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production and engineering drawing, reverse engineering and technology news`} /></li>
-        </ul>
-        <p><T ta="இந்திய அரசில் பதிவு பெற்றது:" en="Registered with the Government of India:" /> <b>{SITE.udyam}</b>.</p>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="ab-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+    <symbol id="ab-screen" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polygon points="10 8 15 10.5 10 13 10 8"/></symbol>
+    <symbol id="ab-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  </svg>
+
+  <div class="about-m">
+    <section class="am-hero">
+      <div class="wrap">
+        <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <T ta="எங்களைப் பற்றி" en="About" /></div>
+        <h1 class="brand-font"><T ta="Cad Cam Tamil பற்றி" en="About Cad Cam Tamil" /></h1>
+        <p class="sub"><T ta="CAD CAM Tamil க்கு வரவேற்கிறோம்." en="Welcome to Cad Cam Tamil." /></p>
+        <p class="stmt" lang="ta">எங்கள் நோக்கம் பொறியியல் மாணவர்களுக்கு CAD, CAM &amp; CAE மென்பொருள் பயிற்சி தமிழ் மொழியில் கொடுக்க வேண்டும் என்பதே.</p>
       </div>
-      <div style="display:grid;gap:16px;align-content:start">
-        {SITE.founders.map((f) => (
-          <div class="panel founder">
-            <img src={link(f.photo)} alt={f.name} width="120" height="120" loading="lazy" />
-            <div>
-              <span class="pill"><T ta={f.roleTa} en={f.role} /></span>
-              <h3 style="margin:8px 0 2px">{f.name}</h3>
-              <p style="margin:0;color:var(--muted);font-size:.92rem">{f.qual}</p>
-              <p style="margin:6px 0 0;font-weight:600;font-size:.95rem"><T ta={f.headlineTa} en={f.headline} /></p>
-            </div>
-            {f.bio && <p class="founder-bio"><T ta={f.bioTa} en={f.bio} /></p>}
-            {f.highlights.length > 0 && <ul class="founder-bio">{f.highlights.map((h) => <li>{h}</li>)}</ul>}
-            {f.link && <a class="btn ghost small" href={f.link} rel="noopener"><T ta="முழு விவரம் →" en="Full profile →" /></a>}
+      <Fragment set:html={flange('am-part')} />
+    </section>
+
+    <section class="am-aim">
+      <div class="wrap">
+        <div class="card">
+          <div class="l">
+            <h2 class="section"><T ta="எங்கள் நோக்கம்" en="Our aim" /></h2>
+            <p class="mw">
+              {motto.map(([ta, en], k) => <span class="w" style={`--k:${k}`}><T ta={ta} en={en} /></span>)}
+            </p>
+            <Fragment set:html={flange('am-bgpart')} />
+            <img class="am-owl" src={link("/img/owl.webp")} alt="" width="120" height="110" loading="lazy" />
           </div>
+          <div class="r">
+            <p class="first"><T ta="ITI, Diploma, Engineering மாணவர்களுக்கும் பணிபுரியும் professionals-க்கும் CAD, CAM, CAE software-களில் professional பயிற்சி அளிக்கிறோம்." en="We provide professional training in CAD, CAM, and CAE software for ITI, diploma, and engineering students, as well as working professionals." /></p>
+            <p><T ta="உங்கள் சொந்த மொழியில் கற்று, நடைமுறைத் திறன்களை வளர்த்து, சமீபத்திய software மற்றும் தொழில்துறைப் போக்குகளுடன் முன்னேறுங்கள்." en="Learn in your own language, develop practical skills, and stay up to date with the latest software and industry trends." /></p>
+          </div>
+        </div>
+
+        <div class="team">
+          <p class="yrs">15+<small><T ta="ஆண்டுகள்" en="years" /></small></p>
+          <div>
+            <h2 class="section"><T ta="எங்கள் குழு" en="Our team" /></h2>
+            <p><T ta="இரண்டு CAD/CAM பொறியாளர்கள் கொண்ட குழு: Autodesk மற்றும் SOLIDWORKS Certified Professional, PTC Authorised Trainer. இந்தியாவிலும் வளைகுடா நாடுகளிலும் 15 ஆண்டுகளுக்கும் மேலான CAD/CAM/CAE தொழில்துறை மற்றும் கற்பித்தல் அனுபவம்." en="A team of two CAD/CAM engineers: an Autodesk and SOLIDWORKS certified professional and PTC authorised trainer, with more than 15 years of CAD/CAM/CAE industry and teaching experience in India and the Gulf." /></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="am-people">
+      <div class="wrap grid">
+        {SITE.founders.map((f) => (
+          <article class="pc">
+            <div class="ph"><img src={link(f.photo)} alt={f.name} width="180" height="225" loading="lazy" /></div>
+            <div>
+              <span class="role"><T ta={f.roleTa} en={f.role} /></span>
+              <h3 class="brand-font">{f.name}</h3>
+              <small>{f.qual}</small>
+              <p class="hl"><T ta={f.headlineTa} en={f.headline} /></p>
+              {f.intro && <p class="bio"><T ta={f.introTa || f.intro} en={f.intro} />{f.quote && <q>{f.quote}</q>}</p>}
+              {f.bio && <p class="bio"><T ta={f.bioTa} en={f.bio} /></p>}
+              {f.highlights.length > 0 && <ul class="certs">{f.highlights.map((h) => <li>{h}</li>)}</ul>}
+              {f.link && <a class="btn small" href={f.link} rel="noopener"><T ta="முழு விவரம் →" en="Full profile →" /></a>}
+            </div>
+          </article>
         ))}
       </div>
+    </section>
+
+    <section class="am-str">
+      <div class="wrap">
+        <h2 class="section"><T ta="எங்கள் பலங்கள்" en="Our strengths" /></h2>
+        <div class="g">
+          {strengths.map((s, i) => (
+            <div class="c" style={`--i:${i}`}>
+              <svg class="ic" aria-hidden="true"><use href={`#${s.icon}`} /></svg>
+              <span><T ta={s.ta} en={s.en} /></span>
+            </div>
+          ))}
+          <div class="c big" style="--i:3">
+            <p class="vid" aria-hidden="true"><span class="count" data-to={totals.videos}>{n}</span>+<span class="play"><svg viewBox="0 0 24 24"><path d="M9 7v10l8.5-5z" /></svg></span></p>
+            <span class="txt"><T ta={videosTa} en={videosEn} /></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="am-reg">
+      <div class="wrap"><p><T ta="இந்திய அரசில் பதிவு பெற்றது:" en="Registered with the Government of India:" /> <b>{SITE.udyam}</b>.</p></div>
     </div>
-  </section>
+  </div>
+
+  <script>
+    // Strength cards rise in, the motto words animate and the owl pops up once in view, and the video count counts up.
+    // Without JavaScript (or with reduced motion) everything is simply shown.
+    const root = document.querySelector('.about-m');
+    if (root && 'IntersectionObserver' in window) {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.classList.add('js');
+      const seen = (el, fn, threshold = 0.25) => {
+        const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } }), { threshold });
+        io.observe(el);
+      };
+      const panel = root.querySelector('.am-aim .l');
+      if (panel) seen(panel, (el) => el.classList.add('in'), 0.3);
+      const cards = root.querySelectorAll('.am-str .c');
+      cards.forEach((c) => seen(c, (el) => el.classList.add('in'), 0.1));
+      // Safety net: never leave content hidden, even if the observer does not fire.
+      addEventListener('load', () => setTimeout(() => {
+        cards.forEach((c) => { if (c.getBoundingClientRect().top < innerHeight) c.classList.add('in'); });
+        if (panel && panel.getBoundingClientRect().top < innerHeight) panel.classList.add('in');
+      }, 1200));
+      const count = root.querySelector('.count');
+      if (count && !reduce) {
+        const to = Number(count.dataset.to) || 0;
+        const fmt = (v) => v.toLocaleString('en-IN');
+        count.style.minWidth = `${count.getBoundingClientRect().width}px`;
+        count.textContent = '0';
+        seen(count, (el) => {
+          const t0 = performance.now(), dur = 1800;
+          const step = (t) => {
+            const k = Math.min(1, (t - t0) / dur);
+            el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
+            if (k < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+          setTimeout(() => { el.textContent = fmt(to); }, dur + 150);
+        }, 0.4);
+      }
+    }
+  </script>
 </Base>
+
+<style is:global>
+  .about-m { --am-brown: #2a1a12; }
+  .about-m h2.section { margin: 0 0 14px; }
+  .about-m p { margin: 0; }
+
+  /* Hero */
+  .am-hero { background: var(--am-brown); color: #fff; text-align: center; padding: clamp(36px, 6vw, 80px) 0 0; overflow: hidden; }
+  .am-hero .crumbs, .am-hero .crumbs a { color: #cdb8ab; }
+  .am-hero h1 { color: #fff; font-size: clamp(2.1rem, 1rem + 5vw, 5.4rem); line-height: 1.05; margin: 12px 0 0; }
+  .am-hero h1 .l-ta { font-weight: 700; }
+  .am-hero .sub { color: var(--brand-2); font-weight: 600; margin-top: 10px; font-size: 1.05rem; }
+  .am-hero .stmt { max-width: 760px; margin: clamp(18px, 3vw, 30px) auto 0; color: #f0e2d9; font-size: clamp(1.05rem, .95rem + .6vw, 1.4rem); line-height: 1.6; }
+  .am-part { display: block; width: min(820px, 96%); margin: clamp(10px, 3vw, 30px) auto -2px; }
+  .am-part ellipse, .am-bgpart ellipse { fill: none; stroke: var(--brand); stroke-width: 1.4; opacity: .85; }
+  .am-part .f, .am-bgpart .f { fill: var(--brand); opacity: .9; }
+  .am-part .o, .am-bgpart .o { stroke-dasharray: 4 7; opacity: .5; }
+  .am-part .o2, .am-bgpart .o2 { opacity: .25; }
+
+  /* Aim: split card */
+  .am-aim { padding: clamp(56px, 8vw, 110px) 0; }
+  .am-aim .card { display: grid; grid-template-columns: .9fr 1.1fr; border-radius: 28px; overflow: hidden; background: #fff; }
+  .am-aim .l { position: relative; overflow: hidden; background: var(--am-brown); color: #fff; padding: clamp(26px, 4vw, 52px); padding-bottom: clamp(100px, 6vw + 70px, 150px); }
+  .am-aim .l > h2, .am-aim .l > .mw { position: relative; z-index: 1; }
+  .am-aim .l h2.section { color: #fff; }
+  .am-aim .mw { font-family: var(--font-brand); font-size: clamp(1.7rem, 1.1rem + 2.2vw, 3rem); line-height: 1.12; margin-top: 22px; }
+  .am-aim .mw .w { display: block; }
+  .am-aim .mw .l-ta { font-family: 'Noto Sans Tamil', var(--font); font-weight: 800; font-size: .72em; line-height: 1.4; }
+  .am-aim .mw .w:last-child { color: var(--brand); position: relative; width: max-content; max-width: 100%; }
+  .am-aim .mw .w:last-child::after { content: ''; position: absolute; left: 0; bottom: -.08em; height: .1em; width: 100%; background: var(--brand); border-radius: 3px; }
+  .am-bgpart { position: absolute; z-index: 0; right: -30%; bottom: -12%; width: 90%; opacity: .35; }
+  .am-owl { position: absolute; z-index: 2; right: clamp(14px, 2vw, 24px); bottom: clamp(14px, 2vw, 24px); width: clamp(78px, 6vw + 40px, 120px); height: auto; transform-origin: 50% 100%; }
+  .am-aim .r { padding: clamp(26px, 4vw, 52px); display: flex; flex-direction: column; justify-content: center; gap: 14px; color: var(--text); line-height: 1.65; }
+  .am-aim .r .first { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); font-weight: 600; line-height: 1.55; }
+  .am-aim .team { display: grid; grid-template-columns: auto 1fr; gap: clamp(20px, 4vw, 56px); align-items: center; margin-top: clamp(40px, 6vw, 80px); }
+  .am-aim .yrs { display: flex; flex-direction: column; align-items: center; white-space: nowrap; font-family: var(--font-brand); color: var(--brand); font-size: clamp(4rem, 2rem + 8vw, 9rem); line-height: .9; }
+  .am-aim .yrs small { font-size: .3em; line-height: 1; color: var(--brand); margin-top: .2em; }
+  .am-aim .yrs small .l-ta { font-family: 'Noto Sans Tamil', var(--font); font-weight: 800; }
+  .am-aim .team p:not(.yrs) { font-size: clamp(1.05rem, 1rem + .4vw, 1.3rem); line-height: 1.6; color: var(--text); }
+
+  /* motto animation (only when JS is on and motion is allowed) */
+  @media (prefers-reduced-motion: no-preference) {
+    .about-m.js .am-aim .mw .w { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--k) * 260ms); }
+    .about-m.js .am-aim .l.in .mw .w { opacity: 1; transform: none; }
+    .about-m.js .am-aim .mw .w:last-child::after { transform: scaleX(0); transform-origin: left; transition: transform .6s ease 1.2s; }
+    .about-m.js .am-aim .l.in .mw .w:last-child::after { transform: scaleX(1); }
+    .about-m.js .am-owl { opacity: 0; transform: translateY(60%) scale(.6); }
+    .about-m.js .am-aim .l.in .am-owl { animation: am-owl-in .7s cubic-bezier(.3,1.6,.5,1) 1.9s forwards, am-owl-wave 1.2s ease-in-out 2.7s 1; }
+    .about-m.js .am-aim .card:hover .am-owl { opacity: 1; transform: none; animation: am-owl-wave .9s ease-in-out; }
+  }
+  @keyframes am-owl-in { 0% { opacity: 0; transform: translateY(60%) scale(.6); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+  @keyframes am-owl-wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-10deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+
+  /* Founders */
+  .am-people { background: #fff; padding: clamp(56px, 8vw, 110px) 0; }
+  .am-people .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 48px); }
+  .am-people .pc { display: grid; grid-template-columns: 180px 1fr; gap: 24px; align-items: start; }
+  .am-people .ph { background: var(--am-brown); border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 5; }
+  .am-people .ph img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .am-people .role { color: var(--brand-deep); font-weight: 700; }
+  .about-m .am-people h3 { font-family: var(--font-brand); font-weight: 400; }
+  .am-people h3 { white-space: nowrap; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin: 4px 0 2px; color: var(--text); }
+  .am-people small { color: var(--muted); display: block; margin-bottom: 12px; font-size: .9rem; }
+  .am-people .hl { font-weight: 700; margin-bottom: 12px; }
+  .am-people .bio { margin-bottom: 14px; line-height: 1.6; color: var(--text); }
+  .am-people .bio q { display: block; margin-top: 8px; font-weight: 700; font-style: italic; color: var(--brand-deep); }
+  .am-people .certs { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+  .am-people .certs li { padding-left: 22px; position: relative; line-height: 1.45; }
+  .am-people .certs li::before { content: ''; position: absolute; left: 0; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); }
+
+  /* Strengths: bento */
+  .am-str { padding: clamp(56px, 8vw, 110px) 0; }
+  .am-str .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 10px; }
+  .am-str .c { background: #fff; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 16px; font-weight: 700; line-height: 1.45; color: var(--text); transition: transform .35s cubic-bezier(.2,.7,.2,1), background-color .3s, box-shadow .35s; }
+  .am-str .c .ic { width: 38px; height: 38px; fill: none; stroke: var(--brand); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; border-radius: 50%; box-sizing: content-box; transition: transform .35s, stroke .3s, background-color .3s, padding .3s; }
+  .am-str .c:not(.big):hover { transform: translateY(-8px); background: var(--brand-soft); box-shadow: 0 18px 34px -18px rgba(200,67,26,.45); }
+  .am-str .c:not(.big):hover .ic { stroke: #fff; background: var(--brand); padding: 10px; transform: rotate(-8deg); }
+  .am-str .c.big { grid-column: 1 / -1; background: var(--brand); color: #fff; display: grid; grid-template-columns: auto 1fr; gap: clamp(18px, 4vw, 50px); align-items: center; padding: clamp(26px, 4vw, 44px); }
+  .am-str .c.big:hover { transform: translateY(-8px); background: var(--brand-deep); box-shadow: 0 22px 40px -20px rgba(120,40,10,.6); }
+  .am-str .vid { position: relative; display: inline-block; justify-self: start; width: max-content; padding-bottom: .42em; font-family: var(--font-brand); color: var(--am-brown); font-size: clamp(3.4rem, 1.6rem + 6vw, 7rem); line-height: .9; transition: transform .4s cubic-bezier(.2,.7,.2,1); transform-origin: left center; }
+  .am-str .c.big:hover .vid { transform: scale(1.05); }
+  .am-str .count { display: inline-block; text-align: right; }
+  .am-str .play { position: absolute; right: .42em; bottom: 0; width: .5em; height: .36em; border-radius: .09em; background: #fff; display: grid; place-items: center; }
+  .am-str .play svg { width: 62%; height: 62%; fill: var(--brand); }
+  .am-str .txt { font-size: clamp(1.05rem, 1rem + .5vw, 1.35rem); }
+  @media (prefers-reduced-motion: no-preference) {
+    .about-m.js .am-str .c { opacity: 0; transform: translateY(28px); }
+    .about-m.js .am-str .c.in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1), background-color .3s, box-shadow .35s; transition-delay: calc(var(--i, 0) * 90ms); }
+    .about-m.js .am-str .c.in:hover { transform: translateY(-8px); transition-delay: 0s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .am-str .c, .am-str .c .ic, .am-str .vid { transition: none; }
+    .am-str .c:hover, .am-str .c.big:hover .vid { transform: none !important; }
+  }
+
+  /* Registration */
+  .am-reg { background: var(--am-brown); color: #e7d6cc; padding: 24px 0; }
+  .am-reg b { color: #fff; letter-spacing: .02em; }
+
+  /* Tablet and phone */
+  @media (max-width: 820px) {
+    .am-aim .card, .am-people .grid, .am-str .g, .am-str .c.big { grid-template-columns: 1fr; }
+    .am-aim .team { grid-template-columns: 1fr; gap: 18px; }
+    .am-aim .yrs { align-self: start; justify-self: start; }
+  }
+  @media (max-width: 520px) {
+    .am-people .pc { grid-template-columns: 96px 1fr; gap: 14px; }
+    .am-people h3 { font-size: clamp(1.05rem, 5.4vw, 1.5rem); }
+  }
+  @media (max-width: 440px) {
+    .am-people .pc { grid-template-columns: 1fr; }
+    .am-people .ph { width: 120px; }
+    .am-people h3 { font-size: clamp(1.3rem, 7.4vw, 1.6rem); }
+  }
+  @media (min-width: 1500px) {
+    .about-m .wrap { max-width: 1320px; }
+  }
+</style>
