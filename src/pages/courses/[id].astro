@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import CertCard from '../../components/CertCard.astro';
 import { courses, videos, shortTitle, summary } from '../../lib/data.mjs';
 import { SITE } from '../../config.mjs';
+import T from '../../components/T.astro';
 
 export function getStaticPaths() {
   return courses.map((course) => ({ params: { id: course.id }, props: { course } }));
@@ -11,6 +12,8 @@ export function getStaticPaths() {
 const { course } = Astro.props;
 const other = courses.find((c) => c.key === course.key && c.lang !== course.lang);
 const desc = `${course.name} course in ${course.langLabel}: ${course.videoCount} free video lessons. ${course.subtitle}.${course.certificate ? ' Certificate available.' : ''}`;
+const descTa = `${course.nameTa} பாடநெறி (${course.langLabelTa}): ${course.videoCount} இலவச வீடியோ பாடங்கள். ${course.subtitleTa}.${course.certificate ? ' சான்றிதழ் உண்டு.' : ''}`;
+const pl = course.playlists.length;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Course',
@@ -22,20 +25,20 @@ const ld = {
   hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `${course.videoCount} videos` },
 };
 ---
-<Base title={`${course.name} course in ${course.langLabel}`} description={desc} image={course.thumb || undefined} jsonLd={ld}>
+<Base title={`${course.name} course in ${course.langLabel}`} titleTa={`${course.nameTa} பாடநெறி (${course.langLabelTa})`} description={desc} descriptionTa={descTa} image={course.thumb || undefined} jsonLd={ld}>
   <section class="course-hero">
     <div class="wrap">
-      <div class="crumbs"><a href={link("/")}>Home</a> › <a href={link("/courses/")}>Courses</a> › {course.name}</div>
-      <h1>{course.name}</h1>
-      <p>{course.subtitle}</p>
+      <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <a href={link("/courses/")}><T ta="பாடநெறிகள்" en="Courses" /></a> › <T ta={course.nameTa} en={course.name} /></div>
+      <h1><T ta={course.nameTa} en={course.name} /></h1>
+      <p><T ta={course.subtitleTa} en={course.subtitle} /></p>
       <div class="facts">
-        <span>{course.videoCount} videos</span>
-        <span>{course.playlists.length} {course.playlists.length === 1 ? 'playlist' : 'playlists'}</span>
-        <span>{course.langLabel}</span>
-        <span>Free to watch</span>
-        {course.certificate && <span>Certificate available</span>}
+        <span><T ta={`${course.videoCount} வீடியோக்கள்`} en={`${course.videoCount} videos`} /></span>
+        <span>{pl} {pl === 1 ? 'playlist' : 'playlists'}</span>
+        <span><T ta={course.langLabelTa} en={course.langLabel} /></span>
+        <span><T ta="இலவசமாகப் பார்க்கலாம்" en="Free to watch" /></span>
+        {course.certificate && <span><T ta="சான்றிதழ் உண்டு" en="Certificate available" /></span>}
       </div>
-      {other && <p style="margin-top:14px;font-size:.95rem">Also in <a href={link(`/courses/${other.id}/`)} style="text-decoration:underline">{other.langLabel}</a></p>}
+      {other && <p style="margin-top:14px;font-size:.95rem"><T><Fragment slot="ta">இந்தப் பாடநெறி <a href={link(`/courses/${other.id}/`)} style="text-decoration:underline">{other.langLabelTa}</a> வழியிலும் உள்ளது</Fragment><Fragment slot="en">Also in <a href={link(`/courses/${other.id}/`)} style="text-decoration:underline">{other.langLabel}</a></Fragment></T></p>}
     </div>
   </section>
   <div class="wrap layout">
@@ -46,7 +49,7 @@ const ld = {
             <img src={p.thumb} alt="" loading="lazy" width="120" height="68" />
             <div>
               <h3>{shortTitle(p.title)}</h3>
-              <span class="count">{p.videos.length} videos{p.description ? ` · ${summary(p.description, 90)}` : ''}</span>
+              <span class="count"><T ta={`${p.videos.length} வீடியோக்கள்`} en={`${p.videos.length} videos`} />{p.description ? ` · ${summary(p.description, 90)}` : ''}</span>
             </div>
           </summary>
           <ol>
@@ -60,14 +63,14 @@ const ld = {
     <aside class="side">
       {course.certificate ? <CertCard course={course} /> : (
         <div class="cert-card">
-          <h3>Practise and grow</h3>
-          <p style="color:var(--muted)">These videos support your learning. Certificates are offered for the software courses.</p>
-          <a class="btn" href={link("/certification/")}>See certificate courses</a>
+          <h3><T ta="பயிற்சி செய்து வளருங்கள்" en="Practise and grow" /></h3>
+          <p style="color:var(--muted)"><T ta="இந்த வீடியோக்கள் உங்கள் கற்றலுக்குத் துணைபுரியும். Software பாடநெறிகளுக்குச் சான்றிதழ் வழங்கப்படுகிறது." en="These videos support your learning. Certificates are offered for the software courses." /></p>
+          <a class="btn" href={link("/certification/")}><T ta="சான்றிதழ் பாடநெறிகள்" en="See certificate courses" /></a>
         </div>
       )}
       <div class="panel">
-        <b>Watch on YouTube</b>
-        <p style="margin:6px 0 10px;color:var(--muted)">Subscribe to {course.channel.name} for new lessons every week.</p>
+        <b><T ta="YouTube-இல் பாருங்கள்" en="Watch on YouTube" /></b>
+        <p style="margin:6px 0 10px;color:var(--muted)"><T ta={`ஒவ்வொரு வாரமும் புதிய பாடங்களுக்கு ${course.channel.name}-ஐ Subscribe செய்யுங்கள்.`} en={`Subscribe to ${course.channel.name} for new lessons every week.`} /></p>
         <a class="btn ghost small" href={course.channel.url} rel="noopener">{course.channel.handle}</a>
       </div>
     </aside>

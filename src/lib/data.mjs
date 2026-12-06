@@ -24,10 +24,13 @@ export const courses = yt.channels.flatMap((ch) =>
       id,
       key: cat.key,
       name: cat.name,
+      nameTa: cat.nameTa ?? cat.name,
       subtitle: cat.subtitle,
+      subtitleTa: cat.subtitleTa ?? cat.subtitle,
       software: cat.software,
       lang: ch.lang,
       langLabel: ch.label,
+      langLabelTa: ch.lang === 'ta' ? 'தமிழ்' : 'ஆங்கிலம்',
       channel: ch,
       playlists,
       videoCount: ids.length,
@@ -75,6 +78,9 @@ export function compact(n) {
 
 export const fmtDate = (iso) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export const fmtDateTa = (iso) =>
+  new Date(iso).toLocaleDateString('ta-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

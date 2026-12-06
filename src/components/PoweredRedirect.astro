@@ -8,33 +8,41 @@ import '@fontsource/lemon/400.css';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
 import { link } from '../lib/url.mjs';
+import T from './T.astro';
+import { tx, HEAD_SCRIPT, BODY_SCRIPT } from '../lib/i18n.mjs';
 
-interface Props { to: string; course?: string }
-const { to, course } = Astro.props;
+interface Props { to: string; course?: string; courseTa?: string }
+const { to, course, courseTa = course } = Astro.props;
+const titleTa = `${courseTa ? `${courseTa} · ` : ''}உங்கள் பாடநெறி திறக்கப்படுகிறது… | Cad Cam Tamil`;
+const titleEn = `${course ? `${course} · ` : ''}Opening your course… | Cad Cam Tamil`;
 const DELAY = 2000;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="ta">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta http-equiv="refresh" content={`3; url=${to}`} />
-    <title>{course ? `${course} · ` : ''}Opening your course… | Cad Cam Tamil</title>
+    <script is:inline set:html={HEAD_SCRIPT} />
+    <title data-t={tx({ text: [titleTa, titleEn] })}>{titleTa}</title>
     <link rel="icon" type="image/png" href={link('/favicon.png')} />
     <meta name="theme-color" content="#F05A28" />
   </head>
   <body class="handoff">
     <main>
       <img class="owl" src={link('/img/owl.webp')} alt="Cad Cam Tamil" width="120" height="109" />
-      <p class="opening">{course ? <>Opening <b>{course}</b></> : 'Opening the student portal'}</p>
+      <p class="opening">{course
+        ? <T><Fragment slot="ta"><b>{courseTa}</b> திறக்கப்படுகிறது</Fragment><Fragment slot="en">Opening <b>{course}</b></Fragment></T>
+        : <T ta="Student Portal திறக்கப்படுகிறது" en="Opening the student portal" />}</p>
       <div class="powered">
         <span>Powered by</span>
         <div class="tda"><img src={link('/img/tutorda-logo.webp')} alt="TutorDA" width="320" height="77" /></div>
       </div>
       <div class="bar" aria-hidden="true"><i></i></div>
-      <a class="continue" href={to}>Continue now →</a>
+      <a class="continue" href={to}><T ta="இப்போதே தொடர →" en="Continue now →" /></a>
     </main>
+    <script is:inline set:html={BODY_SCRIPT} />
     <script define:vars={{ to, DELAY }}>
       setTimeout(() => location.replace(to), DELAY);
     </script>

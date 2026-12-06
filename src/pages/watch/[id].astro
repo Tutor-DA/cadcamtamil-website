@@ -2,7 +2,9 @@
 import { link } from '../../lib/url.mjs';
 import Base from '../../layouts/Base.astro';
 import CertCard from '../../components/CertCard.astro';
-import { videos, videoHome, descriptionHtml, summary, fmtDate, shortTitle } from '../../lib/data.mjs';
+import { videos, videoHome, descriptionHtml, summary, fmtDate, fmtDateTa, shortTitle } from '../../lib/data.mjs';
+import T from '../../components/T.astro';
+import { tx } from '../../lib/i18n.mjs';
 
 export function getStaticPaths() {
   return Object.keys(videos).map((id) => ({ params: { id } }));
@@ -26,21 +28,21 @@ const ld = {
   inLanguage: v.lang === 'en' ? 'en' : 'ta',
 };
 ---
-<Base title={v.title} description={summary(v.description) || `${v.title}: free video lesson from Cad Cam Tamil.`} image={thumbHi} type="video.other" jsonLd={ld}>
+<Base title={v.title} description={summary(v.description) || `${v.title}: free video lesson from Cad Cam Tamil.`} descriptionTa={summary(v.description) || `${v.title}: Cad Cam Tamil இலவச வீடியோ பாடம்.`} image={thumbHi} type="video.other" jsonLd={ld}>
   <div class="wrap layout watch">
     <div>
       <div class="crumbs" style="color:var(--muted)">
-        <a href={link("/")}>Home</a>{" › "}
-        {home ? <><a href={link(`/courses/${home.course.id}/`)}>{home.course.name}</a>{" › "}{shortTitle(home.playlist.title)}</> : <a href={link("/videos/")}>Videos</a>}
+        <a href={link("/")}><T ta="முகப்பு" en="Home" /></a>{" › "}
+        {home ? <><a href={link(`/courses/${home.course.id}/`)}><T ta={home.course.nameTa} en={home.course.name} /></a>{" › "}{shortTitle(home.playlist.title)}</> : <a href={link("/videos/")}><T ta="வீடியோக்கள்" en="Videos" /></a>}
       </div>
       <div class="player" data-id={id}>
-        <button type="button" aria-label={`Play: ${v.title}`} style={`background-image:url(${thumbHi})`}></button>
+        <button type="button" aria-label={`இயக்கு: ${v.title}`} data-t={tx({ 'aria-label': [`இயக்கு: ${v.title}`, `Play: ${v.title}`] })} style={`background-image:url(${thumbHi})`}></button>
       </div>
       <h1>{v.title}</h1>
-      <div style="color:var(--muted);font-size:.92rem">{fmtDate(v.published)} · {v.lang === 'en' ? 'English' : 'Tamil'} · <a href={`https://www.youtube.com/watch?v=${id}`} rel="noopener">Watch on YouTube</a></div>
+      <div style="color:var(--muted);font-size:.92rem"><T ta={fmtDateTa(v.published)} en={fmtDate(v.published)} /> · {v.lang === 'en' ? <T ta="ஆங்கிலம்" en="English" /> : <T ta="தமிழ்" en="Tamil" />} · <a href={`https://www.youtube.com/watch?v=${id}`} rel="noopener"><T ta="YouTube-இல் பார்க்க" en="Watch on YouTube" /></a></div>
       <div class="prevnext">
-        {prev && <a class="btn ghost small" href={link(`/watch/${prev.id}/`)}>← Previous</a>}
-        {next && <a class="btn small" href={link(`/watch/${next.id}/`)}>Next lesson →</a>}
+        {prev && <a class="btn ghost small" href={link(`/watch/${prev.id}/`)}><T ta="← முந்தையது" en="← Previous" /></a>}
+        {next && <a class="btn small" href={link(`/watch/${next.id}/`)}><T ta="அடுத்த பாடம் →" en="Next lesson →" /></a>}
       </div>
       {v.description && <div class="desc" set:html={descriptionHtml(v.description)} />}
     </div>
@@ -48,7 +50,7 @@ const ld = {
       {home?.course.certificate ? <CertCard course={home.course} /> : <CertCard />}
       {list.length > 1 && (
         <div class="up-next">
-          <h3>{shortTitle(home.playlist.title)} · {list.length} videos</h3>
+          <h3>{shortTitle(home.playlist.title)} · <T ta={`${list.length} வீடியோக்கள்`} en={`${list.length} videos`} /></h3>
           {list.map((vid) => videos[vid] && (
             <a href={link(`/watch/${vid}/`)} class={vid === id ? 'now' : undefined}><img src={videos[vid].thumb} alt="" loading="lazy" width="100" height="56" /><span>{videos[vid].title}</span></a>
           ))}

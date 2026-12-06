@@ -1,32 +1,47 @@
 ---
-import { link } from '../lib/url.mjs';
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
+import { tx } from '../lib/i18n.mjs';
 import { courses, totals } from '../lib/data.mjs';
-const names = [...new Map(courses.map((c) => [c.key, c.name])).entries()];
+const names = [...new Map(courses.map((c) => [c.key, [c.nameTa, c.name]])).entries()];
+const n = totals.videos.toLocaleString('en-IN');
+const opt = (ta, en) => ({ 'data-t': tx({ text: [ta, en] }) });
 ---
-<Base title="Video library" description={`Search all ${totals.videos} free CAD, CAM and CAE video lessons from Cad Cam Tamil.`}>
+<Base title="Video library" titleTa="வீடியோ நூலகம்" description={`Search all ${totals.videos} free CAD, CAM and CAE video lessons from Cad Cam Tamil.`} descriptionTa={`Cad Cam Tamil-இன் ${totals.videos} இலவச CAD, CAM, CAE வீடியோ பாடங்களில் தேடுங்கள்.`}>
   <section class="course-hero">
     <div class="wrap">
-      <h1>Video library</h1>
-      <p>Search {totals.videos.toLocaleString('en-IN')} free lessons in Tamil and English.</p>
+      <h1><T ta="வீடியோ நூலகம்" en="Video library" /></h1>
+      <p><T ta={`தமிழிலும் ஆங்கிலத்திலும் ${n} இலவச பாடங்களில் தேடுங்கள்.`} en={`Search ${n} free lessons in Tamil and English.`} /></p>
     </div>
   </section>
   <section class="block">
     <div class="wrap">
       <div class="searchbar" role="search">
-        <input id="q" type="search" placeholder="Search: e.g. sheet metal, flatness, extrude…" aria-label="Search videos" />
-        <select id="lang" aria-label="Language"><option value="">All languages</option><option value="ta">Tamil</option><option value="en">English</option></select>
-        <select id="course" aria-label="Course"><option value="">All courses</option>{names.map(([k, n]) => <option value={k}>{n}</option>)}</select>
+        <input id="q" type="search" placeholder="தேடுக: எ.கா. sheet metal, flatness, extrude…" aria-label="வீடியோக்களைத் தேடுக"
+          data-t={tx({ placeholder: ['தேடுக: எ.கா. sheet metal, flatness, extrude…', 'Search: e.g. sheet metal, flatness, extrude…'], 'aria-label': ['வீடியோக்களைத் தேடுக', 'Search videos'] })} />
+        <select id="lang" aria-label="மொழி" data-t={tx({ 'aria-label': ['மொழி', 'Language'] })}>
+          <option value="" {...opt('அனைத்து மொழிகள்', 'All languages')}>அனைத்து மொழிகள்</option>
+          <option value="ta" {...opt('தமிழ்', 'Tamil')}>தமிழ்</option>
+          <option value="en" {...opt('ஆங்கிலம்', 'English')}>ஆங்கிலம்</option>
+        </select>
+        <select id="course" aria-label="பாடநெறி" data-t={tx({ 'aria-label': ['பாடநெறி', 'Course'] })}>
+          <option value="" {...opt('அனைத்து பாடநெறிகள்', 'All courses')}>அனைத்து பாடநெறிகள்</option>
+          {names.map(([k, [ta, en]]) => <option value={k} {...opt(ta, en)}>{ta}</option>)}
+        </select>
       </div>
-      <p id="count" style="color:var(--muted)">Loading…</p>
+      <p id="count" style="color:var(--muted)"><T ta="ஏற்றுகிறது…" en="Loading…" /></p>
       <div class="grid videos" id="results"></div>
-      <p style="text-align:center;margin-top:24px"><button class="btn ghost" id="more" hidden>Show more</button></p>
+      <p style="text-align:center;margin-top:24px"><button class="btn ghost" id="more" hidden><T ta="மேலும் காட்டு" en="Show more" /></button></p>
     </div>
   </section>
   <script>
-    type Row = [string, string, string, string, string, string];
+    // Row: [id, title, date, lang, courseId, courseName, courseNameTa]
+    type Row = [string, string, string, string, string, string, string];
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    // Both languages in the markup; CSS shows the visitor's choice (see src/lib/i18n.mjs).
+    const t = (ta: string, en: string) => `<span class="l-ta" lang="ta">${ta}</span><span class="l-en" lang="en">${en}</span>`;
+    const date = (iso: string, loc: string) => new Date(iso).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' });
     const params = new URLSearchParams(location.search);
     $('q').value = params.get('q') ?? '';
     let rows: Row[] = [];
@@ -35,8 +50,9 @@ const names = [...new Map(courses.map((c) => [c.key, c.name])).entries()];
     const PAGE = 24;
     const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
     function card(r: Row) {
-      const d = new Date(r[2]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-      return `<a class="card video-card" href="${BASE}/watch/${r[0]}/"><div class="thumb"><img src="https://i.ytimg.com/vi/${r[0]}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></div><div class="body"><h3>${esc(r[1])}</h3><div class="meta"><span>${d}</span><span class="pill">${r[3] === 'en' ? 'English' : 'Tamil'}</span>${r[5] ? `<span>${esc(r[5])}</span>` : ''}</div></div></a>`;
+      const lang = r[3] === 'en' ? t('ஆங்கிலம்', 'English') : t('தமிழ்', 'Tamil');
+      const course = r[5] ? `<span>${t(esc(r[6] || r[5]), esc(r[5]))}</span>` : '';
+      return `<a class="card video-card" href="${BASE}/watch/${r[0]}/"><div class="thumb"><img src="https://i.ytimg.com/vi/${r[0]}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></div><div class="body"><h3>${esc(r[1])}</h3><div class="meta"><span>${t(date(r[2], 'ta-IN'), date(r[2], 'en-IN'))}</span><span class="pill">${lang}</span>${course}</div></div></a>`;
     }
     function render(reset = true) {
       if (reset) {
@@ -50,12 +66,13 @@ const names = [...new Map(courses.map((c) => [c.key, c.name])).entries()];
       const next = hits.slice(shown, shown + PAGE);
       $('results').insertAdjacentHTML('beforeend', next.map(card).join(''));
       shown += next.length;
-      $('count').textContent = `${hits.length.toLocaleString('en-IN')} videos`;
+      const n = hits.length.toLocaleString('en-IN');
+      $('count').innerHTML = t(`${n} வீடியோக்கள்`, `${n} videos`);
       ($('more') as unknown as HTMLButtonElement).hidden = shown >= hits.length;
     }
     fetch(`${BASE}/data/videos.json`).then((r) => r.json()).then((d) => { rows = d; render(); });
-    let t: number | undefined;
-    $('q').addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(render, 150); });
+    let timer: number | undefined;
+    $('q').addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(render, 150); });
     $('lang').addEventListener('change', () => render());
     $('course').addEventListener('change', () => render());
     $('more').addEventListener('click', () => render(false));

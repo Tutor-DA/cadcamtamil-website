@@ -7,4 +7,4 @@ export function getStaticPaths() {
 }
 const { course } = Astro.props;
 ---
-<PoweredRedirect to={course.moodle} course={`${course.name} (${course.langLabel})`} />
+<PoweredRedirect to={course.moodle} course={`${course.name} (${course.langLabel})`} courseTa={`${course.nameTa} (${course.langLabelTa})`} />

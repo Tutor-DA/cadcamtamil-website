@@ -1,35 +1,38 @@
 ---
 import { link } from '../lib/url.mjs';
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
 import { SITE } from '../config.mjs';
 ---
-<Base title="Contact us" description="Contact Cad Cam Tamil for courses, certificates, training, webinars and business enquiries.">
+<Base title="Contact us" titleTa="தொடர்புக்கு" description="Contact Cad Cam Tamil for courses, certificates, training, webinars and business enquiries." descriptionTa="பாடநெறிகள், சான்றிதழ்கள், பயிற்சி, webinars மற்றும் வணிக விசாரணைகளுக்கு Cad Cam Tamil-ஐத் தொடர்புகொள்ளுங்கள்.">
   <section class="course-hero">
     <div class="wrap">
-      <div class="crumbs"><a href={link("/")}>Home</a> › Contact</div>
-      <h1>Contact us</h1>
-      <p>Courses, certificates, corporate training, webinars and advertising.</p>
+      <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <T ta="தொடர்புக்கு" en="Contact" /></div>
+      <h1><T ta="எங்களைத் தொடர்புகொள்ள" en="Contact us" /></h1>
+      <p><T ta="பாடநெறிகள், சான்றிதழ்கள், corporate training, webinars மற்றும் விளம்பரம்." en="Courses, certificates, corporate training, webinars and advertising." /></p>
     </div>
   </section>
   <section class="block">
     <div class="wrap two">
       <div class="panel">
-        <h3>Write or call</h3>
+        <h3><T ta="Email அல்லது அழைப்பு" en="Write or call" /></h3>
         <p><b>Email:</b> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
         <p><b>Phone:</b> <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></p>
-        {SITE.whatsapp && <p><a class="btn" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">Chat on WhatsApp</a></p>}
-        <p style="color:var(--muted);font-size:.92rem">For help with your student login, enrolment or certificate, email us with your registered e-mail address and course name.</p>
+        {SITE.whatsapp && <p><a class="btn" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener"><T ta="WhatsApp-இல் பேசுங்கள்" en="Chat on WhatsApp" /></a></p>}
+        <p style="color:var(--muted);font-size:.92rem"><T ta="மாணவர் Login, Enrolment அல்லது சான்றிதழ் தொடர்பான உதவிக்கு, நீங்கள் பதிவு செய்த email முகவரி மற்றும் பாடநெறியின் பெயருடன் எங்களுக்கு email அனுப்புங்கள்." en="For help with your student login, enrolment or certificate, email us with your registered e-mail address and course name." /></p>
       </div>
       <div class="panel">
-        <h3>Follow us</h3>
+        <h3><T ta="எங்களைப் பின்தொடருங்கள்" en="Follow us" /></h3>
         <ul style="padding-left:18px;line-height:2">
-          <li><a href={SITE.social.youtubeTa} rel="noopener">YouTube: Cad Cam Tamil (Tamil)</a></li>
-          <li><a href={SITE.social.youtubeEn} rel="noopener">YouTube: Cad Cam Engg (English)</a></li>
+          <li><a href={SITE.social.youtubeTa} rel="noopener">YouTube: Cad Cam Tamil (<T ta="தமிழ்" en="Tamil" />)</a></li>
+          <li><a href={SITE.social.youtubeEn} rel="noopener">YouTube: Cad Cam Engg (<T ta="ஆங்கிலம்" en="English" />)</a></li>
           <li><a href={SITE.social.facebook} rel="noopener">Facebook</a></li>
           <li><a href={SITE.social.instagram} rel="noopener">Instagram</a></li>
           <li><a href={SITE.social.telegram} rel="noopener">Telegram</a></li>
         </ul>
-        {SITE.playStore ? <a class="btn ghost" href={SITE.playStore} rel="noopener">Get the Android app</a> : <p style="color:var(--muted)">Our new Android app is coming soon.</p>}
+        {SITE.playStore
+          ? <a class="btn ghost" href={SITE.playStore} rel="noopener"><T ta="Android App-ஐப் பெறுங்கள்" en="Get the Android app" /></a>
+          : <p style="color:var(--muted)"><T ta="எங்கள் புதிய Android App விரைவில் வருகிறது." en="Our new Android app is coming soon." /></p>}
       </div>
     </div>
   </section>

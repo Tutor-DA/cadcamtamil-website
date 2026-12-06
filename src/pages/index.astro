@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import CourseCard from '../components/CourseCard.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config.mjs';
+import T from '../components/T.astro';
 import { courses, totals, latest, compact } from '../lib/data.mjs';
 
 const software = courses.filter((c) => c.lang === 'ta' && c.software).sort((a, b) => b.videoCount - a.videoCount);
@@ -15,36 +16,36 @@ const newest = latest('ta', 8);
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="badge-powered">Free CAD courses in <b>Tamil</b> &amp; <b>English</b></span>
+        <span class="badge-powered"><T><Fragment slot="ta"><b>தமிழ்</b> &amp; <b>ஆங்கிலத்தில்</b> இலவச CAD பாடநெறிகள்</Fragment><Fragment slot="en">Free CAD courses in <b>Tamil</b> &amp; <b>English</b></Fragment></T></span>
         <h1>Cad Cam Tamil</h1>
-        <p class="tag">{SITE.tagline}</p>
-        <p class="tag-ta ta">{SITE.taglineTa}</p>
-        <p class="slogan"><span class="ta">{SITE.slogan}</span><small>{SITE.sloganEn}</small></p>
+        <p class="tag"><T ta={SITE.taglineTa} en={SITE.tagline} /></p>
+        <p class="tag-ta"><T ta={SITE.tagline} en={SITE.taglineTa} /></p>
+        <p class="slogan"><span class="ta">{SITE.slogan}</span><small class="l-en">{SITE.sloganEn}</small></p>
         <div class="ctas">
-          <a class="btn" href={link("/courses/")}>Browse free courses</a>
-          <a class="btn ghost" href={link("/certification/")}>Get certified</a>
+          <a class="btn" href={link("/courses/")}><T ta="இலவச பாடநெறிகள்" en="Browse free courses" /></a>
+          <a class="btn ghost" href={link("/certification/")}><T ta="சான்றிதழ் பெறுக" en="Get certified" /></a>
         </div>
       </div>
       <div class="owl-stage"><img src={link("/img/owl.webp")} alt="Cad Cam Tamil owl mascot" width="640" height="582" /></div>
     </div>
     <div class="wrap stats-wrap">
       <div class="stats">
-        <div class="stat"><b>{totals.videos.toLocaleString('en-IN')}+</b><span>Video lessons</span></div>
+        <div class="stat"><b>{totals.videos.toLocaleString('en-IN')}+</b><span><T ta="வீடியோ பாடங்கள்" en="Video lessons" /></span></div>
         <div class="stat"><b>{totals.playlists}</b><span>Playlists</span></div>
         <div class="stat"><b>{compact(totals.subscribers)}+</b><span>YouTube subscribers</span></div>
-        <div class="stat"><b>15+</b><span>Years of industry experience</span></div>
+        <div class="stat"><b>15+</b><span><T ta="ஆண்டுகள் தொழில்துறை அனுபவம்" en="Years of industry experience" /></span></div>
       </div>
     </div>
   </section>
 
   <section class="block alt">
     <div class="wrap">
-      <h2 class="section">Learn free. Get certified.</h2>
-      <p class="lead">Every lesson is free to watch. When you want proof of your skills, take the assessment on our student portal and earn a certificate.</p>
+      <h2 class="section"><T ta="இலவசமாகக் கற்கலாம். சான்றிதழ் பெறலாம்." en="Learn free. Get certified." /></h2>
+      <p class="lead"><T ta="ஒவ்வொரு பாடமும் இலவசம். உங்கள் திறமைக்குச் சான்று வேண்டுமெனில், எங்கள் Student Portal-இல் Assessment எழுதிச் சான்றிதழ் பெறுங்கள்." en="Every lesson is free to watch. When you want proof of your skills, take the assessment on our student portal and earn a certificate." /></p>
       <div class="steps" style="margin-top:30px">
-        <div class="step"><span class="free">FREE</span><h3>Watch the course</h3><p>Step-by-step video lessons in Tamil and English, on this website, YouTube and our app.</p></div>
-        <div class="step"><span class="free">FREE</span><h3>Practise</h3><p>Weekly CAD Challenges and practice quizzes to test what you learnt.</p></div>
-        <div class="step"><span class="free" style="color:var(--brand-deep)">CERTIFICATE</span><h3>Get certified</h3><p>Enrol on our student portal, complete the quizzes, practical tasks and final exam, and earn your certificate.</p></div>
+        <div class="step"><span class="free"><T ta="இலவசம்" en="FREE" /></span><h3><T ta="பாடத்தைப் பாருங்கள்" en="Watch the course" /></h3><p><T ta="தமிழிலும் ஆங்கிலத்திலும் படிப்படியான வீடியோ பாடங்கள்: இந்த இணையதளம், YouTube மற்றும் எங்கள் App-இல்." en="Step-by-step video lessons in Tamil and English, on this website, YouTube and our app." /></p></div>
+        <div class="step"><span class="free"><T ta="இலவசம்" en="FREE" /></span><h3><T ta="பயிற்சி செய்யுங்கள்" en="Practise" /></h3><p><T ta="கற்றதைச் சோதிக்க வாராந்திர CAD Challenges மற்றும் practice quizzes." en="Weekly CAD Challenges and practice quizzes to test what you learnt." /></p></div>
+        <div class="step"><span class="free" style="color:var(--brand-deep)"><T ta="சான்றிதழ்" en="CERTIFICATE" /></span><h3><T ta="சான்றிதழ் பெறுங்கள்" en="Get certified" /></h3><p><T ta="Student Portal-இல் Enrol செய்து, quizzes, practical tasks மற்றும் final exam முடித்துச் சான்றிதழ் பெறுங்கள்." en="Enrol on our student portal, complete the quizzes, practical tasks and final exam, and earn your certificate." /></p></div>
       </div>
     </div>
   </section>
@@ -52,8 +53,8 @@ const newest = latest('ta', 8);
   <section class="block">
     <div class="wrap">
       <div class="section-head">
-        <div><h2 class="section">Software courses in Tamil</h2><p class="lead" style="margin:0">Start from zero and go to industry level.</p></div>
-        <a class="btn ghost small" href={link("/courses/")}>All courses →</a>
+        <div><h2 class="section"><T ta="தமிழில் Software பாடநெறிகள்" en="Software courses in Tamil" /></h2><p class="lead" style="margin:0"><T ta="அடிப்படையிலிருந்து தொழில்துறை நிலை வரை." en="Start from zero and go to industry level." /></p></div>
+        <a class="btn ghost small" href={link("/courses/")}><T ta="அனைத்து பாடநெறிகள் →" en="All courses →" /></a>
       </div>
       <div class="grid">{software.map((c) => <CourseCard course={c} />)}</div>
     </div>
@@ -63,7 +64,7 @@ const newest = latest('ta', 8);
     <section class="block alt">
       <div class="wrap">
         <div class="section-head">
-          <div><h2 class="section">Courses in English</h2><p class="lead" style="margin:0">From our English channel, Cad Cam Engg.</p></div>
+          <div><h2 class="section"><T ta="ஆங்கிலத்தில் பாடநெறிகள்" en="Courses in English" /></h2><p class="lead" style="margin:0"><T ta="எங்கள் ஆங்கில channel, Cad Cam Engg-இலிருந்து." en="From our English channel, Cad Cam Engg." /></p></div>
         </div>
         <div class="grid">{english.map((c) => <CourseCard course={c} />)}</div>
       </div>
@@ -73,8 +74,8 @@ const newest = latest('ta', 8);
   <section class="block">
     <div class="wrap">
       <div class="section-head">
-        <div><h2 class="section">Latest videos</h2></div>
-        <a class="btn ghost small" href={link("/videos/")}>Video library →</a>
+        <div><h2 class="section"><T ta="புதிய வீடியோக்கள்" en="Latest videos" /></h2></div>
+        <a class="btn ghost small" href={link("/videos/")}><T ta="வீடியோ நூலகம் →" en="Video library →" /></a>
       </div>
       <div class="grid videos">{newest.map((v) => <VideoCard video={v} />)}</div>
     </div>
@@ -82,7 +83,7 @@ const newest = latest('ta', 8);
 
   <section class="block alt">
     <div class="wrap">
-      <h2 class="section">Practice, careers and more</h2>
+      <h2 class="section"><T ta="பயிற்சி, வேலைவாய்ப்பு மற்றும் பல" en="Practice, careers and more" /></h2>
       <div class="grid" style="margin-top:18px">{extras.map((c) => <CourseCard course={c} />)}</div>
     </div>
   </section>
@@ -90,22 +91,22 @@ const newest = latest('ta', 8);
   <section class="block">
     <div class="wrap two" style="align-items:center">
       <div>
-        <h2 class="section">Why Cad Cam Tamil?</h2>
+        <h2 class="section"><T ta="ஏன் Cad Cam Tamil?" en="Why Cad Cam Tamil?" /></h2>
         <p class="ta" style="font-weight:600">எங்கள் நோக்கம் பொறியியல் மாணவர்களுக்கு CAD, CAM &amp; CAE மென்பொருள் பயிற்சி தமிழ் மொழியில் கொடுக்க வேண்டும் என்பதே.</p>
-        <p>We teach CAD, CAM and CAE software to ITI, diploma and engineering students and working professionals, in their own language, and keep them up to date with the latest software.</p>
+        <p><T ta="ITI, Diploma, Engineering மாணவர்களுக்கும் பணிபுரியும் professionals-க்கும் CAD, CAM, CAE software-களை அவர்களின் தாய்மொழியிலேயே கற்றுத் தருகிறோம்; சமீபத்திய software-களுடன் அவர்களைப் புதுப்பித்து வைக்கிறோம்." en="We teach CAD, CAM and CAE software to ITI, diploma and engineering students and working professionals, in their own language, and keep them up to date with the latest software." /></p>
         <ul>
-          <li>Autodesk certified professional and PTC authorised trainer</li>
-          <li>15+ years of CAD/CAM/CAE industry experience</li>
-          <li>10+ years of online and offline teaching, international webinars</li>
-          <li>Registered with the Government of India (Udyam {SITE.udyam})</li>
+          <li><T ta="Autodesk Certified Professional மற்றும் PTC Authorised Trainer" en="Autodesk certified professional and PTC authorised trainer" /></li>
+          <li><T ta="15+ ஆண்டுகள் CAD/CAM/CAE தொழில்துறை அனுபவம்" en="15+ years of CAD/CAM/CAE industry experience" /></li>
+          <li><T ta="10+ ஆண்டுகள் online, offline பயிற்சி மற்றும் சர்வதேச webinars" en="10+ years of online and offline teaching, international webinars" /></li>
+          <li><T ta={`இந்திய அரசில் பதிவு பெற்றது (Udyam ${SITE.udyam})`} en={`Registered with the Government of India (Udyam ${SITE.udyam})`} /></li>
         </ul>
-        <a class="btn ghost" href={link("/about/")}>About us</a>
+        <a class="btn ghost" href={link("/about/")}><T ta="எங்களைப் பற்றி" en="About us" /></a>
       </div>
       <div class="panel partner">
         <img src={link("/img/owl.webp")} alt="" width="150" height="137" />
         <p class="ta" style="flex-basis:100%;margin:6px 0 0;font-weight:700;font-size:1.1rem">{SITE.slogan}</p>
-        <p style="flex-basis:100%;margin:0;color:var(--muted)">Subscribe for new lessons every week</p>
-        <a class="btn small" href={SITE.social.youtubeTa} rel="noopener">YouTube · Tamil</a>
+        <p style="flex-basis:100%;margin:0;color:var(--muted)"><T ta="ஒவ்வொரு வாரமும் புதிய பாடங்களுக்கு Subscribe செய்யுங்கள்" en="Subscribe for new lessons every week" /></p>
+        <a class="btn small" href={SITE.social.youtubeTa} rel="noopener"><T ta="YouTube · தமிழ்" en="YouTube · Tamil" /></a>
         <a class="btn ghost small" href={SITE.social.youtubeEn} rel="noopener">YouTube · English</a>
       </div>
     </div>
@@ -115,10 +116,10 @@ const newest = latest('ta', 8);
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Ready to get certified?</h2>
-          <p>Sign in to the student portal, enrol in your course and start the assessment.</p>
+          <h2><T ta="சான்றிதழ் பெறத் தயாரா?" en="Ready to get certified?" /></h2>
+          <p><T ta="Student Portal-இல் Login செய்து, உங்கள் பாடநெறியில் Enrol செய்து Assessment-ஐத் தொடங்குங்கள்." en="Sign in to the student portal, enrol in your course and start the assessment." /></p>
         </div>
-        <a class="btn" href={link("/enrol/")}>Student login →</a>
+        <a class="btn" href={link("/enrol/")}><T ta="மாணவர் Login →" en="Student login →" /></a>
       </div>
     </div>
   </section>

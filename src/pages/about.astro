@@ -1,47 +1,49 @@
 ---
 import { link } from '../lib/url.mjs';
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
 import { SITE } from '../config.mjs';
 import { totals } from '../lib/data.mjs';
+const n = totals.videos.toLocaleString('en-IN');
 ---
-<Base title="About us" description="Cad Cam Tamil teaches CAD, CAM and CAE software in Tamil to ITI, diploma and engineering students and professionals.">
+<Base title="About us" titleTa="எங்களைப் பற்றி" description="Cad Cam Tamil teaches CAD, CAM and CAE software in Tamil to ITI, diploma and engineering students and professionals." descriptionTa="ITI, Diploma, Engineering மாணவர்களுக்கும் professionals-க்கும் Cad Cam Tamil தமிழில் CAD, CAM, CAE software கற்றுத் தருகிறது.">
   <section class="course-hero">
     <div class="wrap">
-      <div class="crumbs"><a href={link("/")}>Home</a> › About</div>
-      <h1>About Cad Cam Tamil</h1>
-      <p class="ta">CAD CAM Tamil க்கு வரவேற்கிறோம்.</p>
+      <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <T ta="எங்களைப் பற்றி" en="About" /></div>
+      <h1><T ta="Cad Cam Tamil பற்றி" en="About Cad Cam Tamil" /></h1>
+      <p><T ta="CAD CAM Tamil க்கு வரவேற்கிறோம்." en="Welcome to Cad Cam Tamil." /></p>
     </div>
   </section>
   <section class="block">
     <div class="wrap two">
       <div class="prose">
-        <h2 class="section">Our aim</h2>
+        <h2 class="section"><T ta="எங்கள் நோக்கம்" en="Our aim" /></h2>
         <p class="ta" style="font-weight:600">எங்கள் நோக்கம் பொறியியல் மாணவர்களுக்கு CAD, CAM &amp; CAE மென்பொருள் பயிற்சி தமிழ் மொழியில் கொடுக்க வேண்டும் என்பதே.</p>
-        <p>We aim to give all kinds of CAD, CAM and CAE software knowledge to ITI, diploma and engineering students and working professionals in Tamil, and to keep their knowledge up to date with the latest software.</p>
-        <h2 class="section" style="margin-top:28px">Our team</h2>
-        <p>A team of two CAD/CAM engineers: an Autodesk and SOLIDWORKS certified professional and PTC authorised trainer, with more than 15 years of CAD/CAM/CAE industry and teaching experience in India and the Gulf.</p>
-        <h3>Our strengths</h3>
+        <p><T ta="ITI, Diploma, Engineering மாணவர்கள் மற்றும் பணிபுரியும் professionals அனைவருக்கும் அனைத்து வகையான CAD, CAM, CAE software அறிவையும் தமிழில் வழங்கி, சமீபத்திய software-களுடன் அவர்களின் அறிவைப் புதுப்பித்து வைப்பதே எங்கள் இலக்கு." en="We aim to give all kinds of CAD, CAM and CAE software knowledge to ITI, diploma and engineering students and working professionals in Tamil, and to keep their knowledge up to date with the latest software." /></p>
+        <h2 class="section" style="margin-top:28px"><T ta="எங்கள் குழு" en="Our team" /></h2>
+        <p><T ta="இரண்டு CAD/CAM பொறியாளர்கள் கொண்ட குழு: Autodesk மற்றும் SOLIDWORKS Certified Professional, PTC Authorised Trainer. இந்தியாவிலும் வளைகுடா நாடுகளிலும் 15 ஆண்டுகளுக்கும் மேலான CAD/CAM/CAE தொழில்துறை மற்றும் கற்பித்தல் அனுபவம்." en="A team of two CAD/CAM engineers: an Autodesk and SOLIDWORKS certified professional and PTC authorised trainer, with more than 15 years of CAD/CAM/CAE industry and teaching experience in India and the Gulf." /></p>
+        <h3><T ta="எங்கள் பலங்கள்" en="Our strengths" /></h3>
         <ul>
-          <li>Online and offline training, including international students, for more than 10 years</li>
-          <li>Seminars and international webinars</li>
-          <li>CAD/CAM/CAE freelance services</li>
-          <li>{totals.videos.toLocaleString('en-IN')}+ free video lessons on AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&amp;T, production and engineering drawing, reverse engineering and technology news</li>
+          <li><T ta="சர்வதேச மாணவர்கள் உட்பட, 10 ஆண்டுகளுக்கும் மேலாக online மற்றும் offline பயிற்சி" en="Online and offline training, including international students, for more than 10 years" /></li>
+          <li><T ta="கருத்தரங்குகள் மற்றும் சர்வதேச webinars" en="Seminars and international webinars" /></li>
+          <li><T ta="CAD/CAM/CAE freelance சேவைகள்" en="CAD/CAM/CAE freelance services" /></li>
+          <li><T ta={`AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production மற்றும் engineering drawing, reverse engineering, தொழில்நுட்பச் செய்திகள் குறித்து ${n}+ இலவச வீடியோ பாடங்கள்`} en={`${n}+ free video lessons on AutoCAD, PTC Creo, SolidWorks, Siemens NX, GD&T, production and engineering drawing, reverse engineering and technology news`} /></li>
         </ul>
-        <p>Registered with the Government of India: <b>{SITE.udyam}</b>.</p>
+        <p><T ta="இந்திய அரசில் பதிவு பெற்றது:" en="Registered with the Government of India:" /> <b>{SITE.udyam}</b>.</p>
       </div>
       <div style="display:grid;gap:16px;align-content:start">
         {SITE.founders.map((f) => (
           <div class="panel founder">
             <img src={link(f.photo)} alt={f.name} width="120" height="120" loading="lazy" />
             <div>
-              <span class="pill">{f.role}</span>
+              <span class="pill"><T ta={f.roleTa} en={f.role} /></span>
               <h3 style="margin:8px 0 2px">{f.name}</h3>
               <p style="margin:0;color:var(--muted);font-size:.92rem">{f.qual}</p>
-              <p style="margin:6px 0 0;font-weight:600;font-size:.95rem">{f.headline}</p>
+              <p style="margin:6px 0 0;font-weight:600;font-size:.95rem"><T ta={f.headlineTa} en={f.headline} /></p>
             </div>
-            <p class="founder-bio">{f.bio}</p>
+            <p class="founder-bio"><T ta={f.bioTa} en={f.bio} /></p>
             {f.highlights.length > 0 && <ul class="founder-bio">{f.highlights.map((h) => <li>{h}</li>)}</ul>}
-            {f.link && <a class="btn ghost small" href={f.link} rel="noopener">Full profile →</a>}
+            {f.link && <a class="btn ghost small" href={f.link} rel="noopener"><T ta="முழு விவரம் →" en="Full profile →" /></a>}
           </div>
         ))}
       </div>

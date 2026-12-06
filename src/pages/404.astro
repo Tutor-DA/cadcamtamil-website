@@ -1,14 +1,15 @@
 ---
 import { link } from '../lib/url.mjs';
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
 ---
-<Base title="Page not found" noindex>
+<Base title="Page not found" titleTa="பக்கம் கிடைக்கவில்லை" noindex>
   <section class="block" style="text-align:center">
     <div class="wrap">
       <img src={link("/img/owl.webp")} alt="" width="200" height="182" style="margin:0 auto 16px" />
-      <h1 class="brand-font" style="color:var(--brand)">Page not found</h1>
-      <p class="lead" style="margin:0 auto 20px">This page has moved. Try the courses or search the video library.</p>
-      <a class="btn" href={link("/courses/")}>Courses</a> <a class="btn ghost" href={link("/videos/")}>Video library</a>
+      <h1 class="brand-font" style="color:var(--brand)"><T ta="பக்கம் கிடைக்கவில்லை" en="Page not found" /></h1>
+      <p class="lead" style="margin:0 auto 20px"><T ta="இந்தப் பக்கம் இடம் மாறியுள்ளது. பாடநெறிகளைப் பாருங்கள் அல்லது வீடியோ நூலகத்தில் தேடுங்கள்." en="This page has moved. Try the courses or search the video library." /></p>
+      <a class="btn" href={link("/courses/")}><T ta="பாடநெறிகள்" en="Courses" /></a> <a class="btn ghost" href={link("/videos/")}><T ta="வீடியோ நூலகம்" en="Video library" /></a>
     </div>
   </section>
 </Base>

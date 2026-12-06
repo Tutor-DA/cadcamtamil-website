@@ -1,0 +1,12 @@
+---
+/**
+ * Text in both languages. Tamil shows by default; English when the visitor switches (html[data-lang="en"]).
+ * Use the ta/en props for plain text, or <Fragment slot="ta">…</Fragment> / slot="en" for text with markup.
+ * Inline only: for whole blocks put class="l-ta" / class="l-en" on the elements themselves.
+ */
+interface Props { ta?: string | number; en?: string | number }
+const { ta, en } = Astro.props;
+const slotTa = Astro.slots.has('ta') ? await Astro.slots.render('ta') : null;
+const slotEn = Astro.slots.has('en') ? await Astro.slots.render('en') : null;
+---
+<span class="l-ta" lang="ta">{slotTa ? <Fragment set:html={slotTa} /> : ta}</span><span class="l-en" lang="en">{slotEn ? <Fragment set:html={slotEn} /> : en}</span>

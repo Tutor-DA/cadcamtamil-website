@@ -14,7 +14,7 @@
   --green: #1e8e3e;
   --radius: 18px;
   --shadow: 0 6px 24px rgba(200, 67, 26, 0.1);
-  --font-brand: 'Lemon', 'Inter Variable', system-ui, sans-serif;
+  --font-brand: 'Lemon', 'Inter Variable', 'Noto Sans Tamil', system-ui, sans-serif;
   --font: 'Inter Variable', 'Noto Sans Tamil', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --max: 1180px;
 }
@@ -45,8 +45,8 @@ h2.section { font-family: var(--font-brand); font-weight: 400; font-size: clamp(
 .nav a { color: var(--text); font-weight: 600; padding: 8px 12px; border-radius: 10px; font-size: 0.95rem; }
 .nav a:hover, .nav a[aria-current='page'] { background: var(--brand-soft); color: var(--brand-deep); text-decoration: none; }
 .menu-btn { display: none; margin-left: auto; background: none; border: 0; font-size: 1.6rem; color: var(--brand-deep); cursor: pointer; }
-@media (max-width: 900px) {
-  .menu-btn { display: block; }
+@media (max-width: 1240px) {
+  .menu-btn { display: block; margin-left: 4px; }
   .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; align-items: stretch; background: #fff; padding: 10px 16px 16px; border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
   .nav.open { display: flex; }
 }
@@ -217,3 +217,19 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(200, 67
   .founder { grid-template-columns: 88px 1fr; }
   .founder img { width: 88px; height: 88px; }
 }
+
+/* Language: Tamil by default, English when html[data-lang="en"] (see src/lib/i18n.mjs). */
+html:not([data-lang='en']) .l-en, html[data-lang='en'] .l-ta { display: none !important; }
+.l-ta, :lang(ta) { font-family: 'Noto Sans Tamil', var(--font); }
+.brand-font .l-ta, h2.section .l-ta, .cert-card h3 .l-ta, .cta-band h2 .l-ta, .course-hero h1 .l-ta { font-family: 'Noto Sans Tamil', var(--font); font-weight: 700; }
+.lang-btn { margin-left: 8px; flex: none; border: 2px solid var(--brand); background: #fff; color: var(--brand-deep); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+.lang-btn:hover { background: var(--brand-soft); }
+.lang-btn .l-ta { font-family: var(--font); }
+@media (max-width: 1240px) { .site-header .lang-btn { margin-left: auto; } }
+.logo span { white-space: nowrap; }
+@media (max-width: 420px) { .logo span { font-size: 1.12rem; } .logo img { width: 38px; height: 38px; } .lang-btn { padding: 5px 11px; } }
+.site-header .logo { flex: none; }
+.nav a { white-space: nowrap; }
+@media (min-width: 1241px) { .nav a { padding: 8px 10px; font-size: 0.92rem; } .site-header .wrap { gap: 12px; } }
+@media (max-width: 380px) { .logo span { font-size: 1rem; } .logo img { width: 34px; height: 34px; } .site-header .wrap { gap: 10px; } }
+@media (min-width: 1241px) { .nav .nav-home { display: none; } }

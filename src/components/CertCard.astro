@@ -1,19 +1,21 @@
 ---
 import { link } from '../lib/url.mjs';
+import T from './T.astro';
 /** Sidebar card: certificate course. The button goes through /enrol/ (2-second hand-off screen). */
 const { course } = Astro.props;
 const href = link(course?.certificate ? `/enrol/${course.id}/` : '/enrol/');
-const name = course?.name ?? 'your course';
 ---
 <div class="cert-card">
-  <span class="pill green">Certificate course</span>
-  <h3 style="margin-top:10px">Get certified in {name}</h3>
-  <p style="margin:0;color:var(--muted)">Watch free here. When you are ready, take the assessment on our learning platform and earn a certificate.</p>
+  <span class="pill green"><T ta="சான்றிதழ் பாடநெறி" en="Certificate course" /></span>
+  <h3 style="margin-top:10px">{course
+    ? <T ta={`${course.nameTa} சான்றிதழ் பெறுங்கள்`} en={`Get certified in ${course.name}`} />
+    : <T ta="உங்கள் பாடநெறியில் சான்றிதழ் பெறுங்கள்" en="Get certified in your course" />}</h3>
+  <p style="margin:0;color:var(--muted)"><T ta="இங்கே இலவசமாகப் பாருங்கள். தயாரானதும், எங்கள் learning platform-இல் Assessment எழுதிச் சான்றிதழ் பெறுங்கள்." en="Watch free here. When you are ready, take the assessment on our learning platform and earn a certificate." /></p>
   <ul>
-    <li>Unit quizzes and practical tasks</li>
-    <li>Timed final exam</li>
-    <li>Certificate with a verification code</li>
+    <li><T ta="Unit quizzes மற்றும் practical tasks" en="Unit quizzes and practical tasks" /></li>
+    <li><T ta="நேரக் கட்டுப்பாடுள்ள final exam" en="Timed final exam" /></li>
+    <li><T ta="Verification code உடன் சான்றிதழ்" en="Certificate with a verification code" /></li>
   </ul>
-  <a class="btn" href={href}>Enrol &amp; get certified →</a>
-  <small>Sign in or create your free student account, then enrol in the course.</small>
+  <a class="btn" href={href}><T ta="Enrol செய்து சான்றிதழ் பெறுக →" en="Enrol & get certified →" /></a>
+  <small><T ta="உங்கள் இலவச மாணவர் கணக்கில் Login செய்யுங்கள் (அல்லது புதிதாக உருவாக்குங்கள்), பின்னர் பாடநெறியில் Enrol செய்யுங்கள்." en="Sign in or create your free student account, then enrol in the course." /></small>
 </div>

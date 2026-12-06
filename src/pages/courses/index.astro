@@ -1,26 +1,27 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CourseCard from '../../components/CourseCard.astro';
+import T from '../../components/T.astro';
 import { courses } from '../../lib/data.mjs';
 const order = (a, b) => Number(b.software) - Number(a.software) || b.videoCount - a.videoCount;
 const ta = courses.filter((c) => c.lang === 'ta').sort(order);
 const en = courses.filter((c) => c.lang === 'en').sort(order);
 ---
-<Base title="All courses" description="Free CAD, CAM and CAE video courses in Tamil and English, with certificates.">
+<Base title="All courses" titleTa="அனைத்து பாடநெறிகள்" description="Free CAD, CAM and CAE video courses in Tamil and English, with certificates." descriptionTa="தமிழிலும் ஆங்கிலத்திலும் இலவச CAD, CAM, CAE வீடியோ பாடநெறிகள், சான்றிதழுடன்.">
   <section class="course-hero">
     <div class="wrap">
-      <h1>All courses</h1>
-      <p>Free video courses. Certificates when you are ready.</p>
+      <h1><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></h1>
+      <p><T ta="இலவச வீடியோ பாடநெறிகள். நீங்கள் தயாரானதும் சான்றிதழ்." en="Free video courses. Certificates when you are ready." /></p>
     </div>
   </section>
   <section class="block">
     <div class="wrap">
       <div class="section-head">
-        <h2 class="section" id="tamil">Tamil</h2>
-        <div class="tabs"><a class="on" href="#tamil">Tamil</a><a href="#english">English</a></div>
+        <h2 class="section" id="tamil"><T ta="தமிழ் வழி" en="Tamil" /></h2>
+        <div class="tabs"><a class="on" href="#tamil"><T ta="தமிழ்" en="Tamil" /></a><a href="#english"><T ta="ஆங்கிலம்" en="English" /></a></div>
       </div>
       <div class="grid">{ta.map((c) => <CourseCard course={c} />)}</div>
-      <h2 class="section" id="english" style="margin-top:48px">English</h2>
+      <h2 class="section" id="english" style="margin-top:48px"><T ta="ஆங்கில வழி" en="English" /></h2>
       <div class="grid">{en.map((c) => <CourseCard course={c} />)}</div>
     </div>
   </section>

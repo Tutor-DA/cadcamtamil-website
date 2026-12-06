@@ -6,17 +6,25 @@ import '@fontsource/noto-sans-tamil/400.css';
 import '@fontsource/noto-sans-tamil/700.css';
 import '../styles/global.css';
 import { SITE } from '../config.mjs';
+import T from '../components/T.astro';
+import { tx, HEAD_SCRIPT, BODY_SCRIPT } from '../lib/i18n.mjs';
 
 interface Props {
   title?: string;
+  /** Tamil page title. Tamil is the default language; falls back to the English title. */
+  titleTa?: string;
   description?: string;
+  descriptionTa?: string;
   image?: string;
   type?: string;
   jsonLd?: object | object[];
   noindex?: boolean;
 }
-const { title, description = SITE.description, image = '/img/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
+const { title, titleTa = title, description, descriptionTa, image = '/img/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline} | CAD courses in Tamil`;
+const fullTitleTa = titleTa ? `${titleTa} | ${SITE.name}` : `${SITE.name}: ${SITE.taglineTa} | தமிழில் CAD பாடநெறிகள்`;
+// Meta description in the default language (Tamil) when the page gives one.
+const metaDesc = descriptionTa ?? (description ? description : SITE.descriptionTa);
 // Path without the review sub-path, so canonical links always point at www.cadcamtamil.in.
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pagePath = Astro.url.pathname.startsWith(basePath) ? Astro.url.pathname.slice(basePath.length) || '/' : Astro.url.pathname;
@@ -24,12 +32,12 @@ const canonical = new URL(pagePath, SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
 const path = pagePath;
 const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/courses/', label: 'Courses' },
-  { href: '/videos/', label: 'Videos' },
-  { href: '/certification/', label: 'Certification' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/', ta: 'முகப்பு', en: 'Home' },
+  { href: '/courses/', ta: 'பாடநெறிகள்', en: 'Courses' },
+  { href: '/videos/', ta: 'வீடியோக்கள்', en: 'Videos' },
+  { href: '/certification/', ta: 'சான்றிதழ்', en: 'Certification' },
+  { href: '/about/', ta: 'எங்களைப் பற்றி', en: 'About' },
+  { href: '/contact/', ta: 'தொடர்புக்கு', en: 'Contact' },
 ];
 const isOn = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const org = {
@@ -45,12 +53,13 @@ const org = {
 const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
 <!doctype html>
-<html lang="en">
+<html lang="ta">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <script is:inline set:html={HEAD_SCRIPT} />
+    <title data-t={tx({ text: [fullTitleTa, fullTitle] })}>{fullTitleTa}</title>
+    <meta name="description" content={metaDesc} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#F05A28" />
@@ -59,8 +68,10 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <link rel="sitemap" href={link("/sitemap-index.xml")} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content={type} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={fullTitleTa} />
+    <meta property="og:description" content={metaDesc} />
+    <meta property="og:locale" content="ta_IN" />
+    <meta property="og:locale:alternate" content="en_IN" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -71,18 +82,19 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     )}
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main"><T ta="உள்ளடக்கத்துக்குச் செல்ல" en="Skip to content" /></a>
     <header class="site-header">
       <div class="wrap">
         <a class="logo" href={link("/")} aria-label="Cad Cam Tamil home">
           <img src={link("/img/owl.webp")} alt="" width="44" height="44" />
           <span>Cad Cam Tamil</span>
         </a>
-        <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
         <nav class="nav" id="nav">
-          {nav.map((n) => <a href={n.href} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
-          <a class="btn small" href={link("/enrol/")}>Student login</a>
+          {nav.map((n) => <a class={n.href === "/" ? "nav-home" : undefined} href={link(n.href)} aria-current={isOn(n.href) ? 'page' : undefined}><T ta={n.ta} en={n.en} /></a>)}
+          <a class="btn small" href={link("/enrol/")}><T ta="மாணவர் Login" en="Student login" /></a>
         </nav>
+        <button class="lang-btn" type="button" aria-pressed="false" title="Language / மொழி"><T ta="English" en="தமிழ்" /></button>
+        <button class="menu-btn" aria-expanded="false" aria-controls="nav" data-t={tx({ 'aria-label': ['பட்டியல்', 'Menu'] })} aria-label="பட்டியல்">☰</button>
       </div>
     </header>
 
@@ -93,21 +105,21 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
         <div class="cols">
           <div>
             <a class="logo" href={link("/")} style="color:#fff"><img src={link("/img/owl.webp")} alt="" width="44" height="44" /><span>Cad Cam Tamil</span></a>
-            <p style="margin:10px 0 2px"><b>{SITE.tagline}</b></p>
-            <p class="ta" style="margin:0">{SITE.taglineTa}</p>
-            <p style="margin:12px 0 0">Free CAD, CAM and CAE courses in Tamil and English, with certificates.</p>
+            <p style="margin:10px 0 2px"><b><T ta={SITE.taglineTa} en={SITE.tagline} /></b></p>
+            <p style="margin:0"><T ta={SITE.tagline} en={SITE.taglineTa} /></p>
+            <p style="margin:12px 0 0"><T ta="தமிழிலும் ஆங்கிலத்திலும் இலவச CAD, CAM, CAE பாடநெறிகள், சான்றிதழுடன்." en="Free CAD, CAM and CAE courses in Tamil and English, with certificates." /></p>
           </div>
           <div>
-            <h4>Learn</h4>
+            <h4><T ta="கற்க" en="Learn" /></h4>
             <ul>
-              <li><a href={link("/courses/")}>All courses</a></li>
-              <li><a href={link("/videos/")}>Video library</a></li>
-              <li><a href={link("/courses/challenge/")}>Weekly CAD Challenge</a></li>
-              <li><a href={link("/certification/")}>Get certified</a></li>
+              <li><a href={link("/courses/")}><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></a></li>
+              <li><a href={link("/videos/")}><T ta="வீடியோ நூலகம்" en="Video library" /></a></li>
+              <li><a href={link("/courses/challenge/")}><T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /></a></li>
+              <li><a href={link("/certification/")}><T ta="சான்றிதழ் பெறுக" en="Get certified" /></a></li>
             </ul>
           </div>
           <div>
-            <h4>Popular</h4>
+            <h4><T ta="பிரபலமானவை" en="Popular" /></h4>
             <ul>
               <li><a href={link("/courses/autocad/")}>AutoCAD</a></li>
               <li><a href={link("/courses/solidworks/")}>SolidWorks</a></li>
@@ -116,15 +128,15 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
             </ul>
           </div>
           <div>
-            <h4>Contact</h4>
+            <h4><T ta="தொடர்புக்கு" en="Contact" /></h4>
             <ul>
               <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
               <li><a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></li>
-              <li><a href={link("/about/")}>About us</a></li>
+              <li><a href={link("/about/")}><T ta="எங்களைப் பற்றி" en="About us" /></a></li>
             </ul>
             <div class="social">
-              <a href={SITE.social.youtubeTa} rel="noopener">YouTube Tamil</a>
-              <a href={SITE.social.youtubeEn} rel="noopener">YouTube English</a>
+              <a href={SITE.social.youtubeTa} rel="noopener"><T ta="YouTube தமிழ்" en="YouTube Tamil" /></a>
+              <a href={SITE.social.youtubeEn} rel="noopener"><T ta="YouTube ஆங்கிலம்" en="YouTube English" /></a>
               <a href={SITE.social.facebook} rel="noopener">Facebook</a>
               <a href={SITE.social.instagram} rel="noopener">Instagram</a>
               <a href={SITE.social.telegram} rel="noopener">Telegram</a>
@@ -133,17 +145,18 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
         </div>
         <div class="fine">
           <span>© {new Date().getFullYear()} Cad Cam Tamil · Udyam {SITE.udyam}</span>
-          <span><a href={link("/enrol/")}>Student login</a> · <a href={link("/certification/")}>Get certified</a></span>
+          <span><a href={link("/enrol/")}><T ta="மாணவர் Login" en="Student login" /></a> · <a href={link("/certification/")}><T ta="சான்றிதழ் பெறுக" en="Get certified" /></a></span>
         </div>
       </div>
     </footer>
 
     {SITE.whatsapp && (
-      <a class="wa-float" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener" aria-label="Chat on WhatsApp">
+      <a class="wa-float" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener" aria-label="WhatsApp" data-t={tx({ 'aria-label': ['WhatsApp-இல் பேசுங்கள்', 'Chat on WhatsApp'] })}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
       </a>
     )}
 
+    <script is:inline set:html={BODY_SCRIPT} />
     <script>
       const btn = document.querySelector('.menu-btn');
       const nav = document.getElementById('nav');

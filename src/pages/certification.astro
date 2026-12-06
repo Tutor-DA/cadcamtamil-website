@@ -1,47 +1,54 @@
 ---
 import { link } from '../lib/url.mjs';
 import Base from '../layouts/Base.astro';
+import T from '../components/T.astro';
 import { courses } from '../lib/data.mjs';
 const certs = courses.filter((c) => c.certificate).sort((a, b) => a.lang.localeCompare(b.lang) * -1 || b.videoCount - a.videoCount);
+// [question ta, answer ta, question en, answer en]
 const faqs = [
-  ['Is the course free?', 'Yes. Every video lesson is free on this website, on YouTube and in our app. You enrol on our student portal only when you want the assessment and certificate.'],
-  ['Where do I take the assessment?', 'On the Cad Cam Tamil student portal. Press Enrol on your course, sign in or create a free account, and you are in.'],
-  ['What does the assessment include?', 'Unit quizzes, practical drawing tasks you upload, and a timed final exam. The certificate is issued automatically when you pass everything.'],
-  ['Can I take the exam on my phone?', 'Yes, on a phone or a computer. Use one device, stay on the exam page and keep the time limit in mind.'],
-  ['How can an employer check my certificate?', 'Every certificate has a verification code that can be checked online.'],
+  ['பாடநெறி இலவசமா?', 'ஆம். அனைத்து வீடியோ பாடங்களும் இந்த இணையதளம், YouTube மற்றும் எங்கள் App-இல் இலவசம். Assessment மற்றும் சான்றிதழ் வேண்டும்போது மட்டுமே Student Portal-இல் Enrol செய்ய வேண்டும்.',
+   'Is the course free?', 'Yes. Every video lesson is free on this website, on YouTube and in our app. You enrol on our student portal only when you want the assessment and certificate.'],
+  ['Assessment எங்கே எழுதுவது?', 'Cad Cam Tamil Student Portal-இல். உங்கள் பாடநெறியில் Enrol அழுத்தி, Login செய்யுங்கள் அல்லது இலவசக் கணக்கை உருவாக்குங்கள். அவ்வளவுதான்.',
+   'Where do I take the assessment?', 'On the Cad Cam Tamil student portal. Press Enrol on your course, sign in or create a free account, and you are in.'],
+  ['Assessment-இல் என்ன இருக்கும்?', 'Unit quizzes, நீங்கள் upload செய்யும் practical drawing tasks, நேரக் கட்டுப்பாடுள்ள final exam. அனைத்திலும் தேர்ச்சி பெற்றதும் சான்றிதழ் தானாக வழங்கப்படும்.',
+   'What does the assessment include?', 'Unit quizzes, practical drawing tasks you upload, and a timed final exam. The certificate is issued automatically when you pass everything.'],
+  ['Phone-இல் exam எழுதலாமா?', 'ஆம், phone அல்லது computer-இல் எழுதலாம். ஒரே device-ஐப் பயன்படுத்துங்கள், exam பக்கத்திலேயே இருங்கள், நேர வரம்பை நினைவில் கொள்ளுங்கள்.',
+   'Can I take the exam on my phone?', 'Yes, on a phone or a computer. Use one device, stay on the exam page and keep the time limit in mind.'],
+  ['நிறுவனங்கள் என் சான்றிதழை எப்படிச் சரிபார்க்கலாம்?', 'ஒவ்வொரு சான்றிதழுக்கும் online-இல் சரிபார்க்கக்கூடிய verification code உண்டு.',
+   'How can an employer check my certificate?', 'Every certificate has a verification code that can be checked online.'],
 ];
 ---
-<Base title="Get certified" description="Earn a Cad Cam Tamil certificate in AutoCAD, SolidWorks, Creo, NX, GD&T and more. Online assessments and verifiable certificates.">
+<Base title="Get certified" titleTa="சான்றிதழ் பெறுக" description="Earn a Cad Cam Tamil certificate in AutoCAD, SolidWorks, Creo, NX, GD&T and more. Online assessments and verifiable certificates." descriptionTa="AutoCAD, SolidWorks, Creo, NX, GD&T மற்றும் பலவற்றில் Cad Cam Tamil சான்றிதழ் பெறுங்கள். Online assessment, சரிபார்க்கக்கூடிய சான்றிதழ்.">
   <section class="course-hero">
     <div class="wrap">
-      <div class="crumbs"><a href={link("/")}>Home</a> › Certification</div>
-      <h1>Get certified</h1>
-      <p>Learn free with Cad Cam Tamil. Prove your skills and earn a certificate.</p>
+      <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <T ta="சான்றிதழ்" en="Certification" /></div>
+      <h1><T ta="சான்றிதழ் பெறுங்கள்" en="Get certified" /></h1>
+      <p><T ta="Cad Cam Tamil உடன் இலவசமாகக் கற்றுக்கொள்ளுங்கள். உங்கள் திறமையை நிரூபித்துச் சான்றிதழ் பெறுங்கள்." en="Learn free with Cad Cam Tamil. Prove your skills and earn a certificate." /></p>
     </div>
   </section>
   <section class="block">
     <div class="wrap">
       <div class="steps">
-        <div class="step"><h3>Sign in to the student portal</h3><p>Open the student login and sign in, or create your free account.</p></div>
-        <div class="step"><h3>Enrol in your course</h3><p>Pick your course below and enrol. Watch the lessons and complete each unit quiz and practical task.</p></div>
-        <div class="step"><h3>Pass the final exam</h3><p>Take the timed final exam. Pass everything and download your certificate with its verification code.</p></div>
+        <div class="step"><h3><T ta="Student Portal-இல் Login செய்யுங்கள்" en="Sign in to the student portal" /></h3><p><T ta="மாணவர் Login-ஐத் திறந்து உள்நுழையுங்கள், அல்லது இலவசக் கணக்கை உருவாக்குங்கள்." en="Open the student login and sign in, or create your free account." /></p></div>
+        <div class="step"><h3><T ta="உங்கள் பாடநெறியில் Enrol செய்யுங்கள்" en="Enrol in your course" /></h3><p><T ta="கீழே உங்கள் பாடநெறியைத் தேர்ந்தெடுத்து Enrol செய்யுங்கள். பாடங்களைப் பார்த்து ஒவ்வொரு unit quiz, practical task-ஐயும் முடியுங்கள்." en="Pick your course below and enrol. Watch the lessons and complete each unit quiz and practical task." /></p></div>
+        <div class="step"><h3><T ta="Final exam-இல் தேர்ச்சி பெறுங்கள்" en="Pass the final exam" /></h3><p><T ta="நேரக் கட்டுப்பாடுள்ள final exam எழுதுங்கள். அனைத்திலும் தேர்ச்சி பெற்றால், verification code உடன் உங்கள் சான்றிதழைப் பதிவிறக்கலாம்." en="Take the timed final exam. Pass everything and download your certificate with its verification code." /></p></div>
       </div>
-      <p style="text-align:center;margin-top:28px"><a class="btn" href={link("/enrol/")}>Student login →</a></p>
+      <p style="text-align:center;margin-top:28px"><a class="btn" href={link("/enrol/")}><T ta="மாணவர் Login →" en="Student login →" /></a></p>
     </div>
   </section>
   <section class="block alt">
     <div class="wrap">
-      <h2 class="section">Certificate courses</h2>
+      <h2 class="section"><T ta="சான்றிதழ் பாடநெறிகள்" en="Certificate courses" /></h2>
       <div class="grid" style="margin-top:18px">
         {certs.map((c) => (
           <div class="card">
-            <div class="thumb">{c.thumb && <img src={c.thumb} alt="" loading="lazy" width="320" height="180" />}<span class="pill on-thumb">{c.langLabel}</span></div>
+            <div class="thumb">{c.thumb && <img src={c.thumb} alt="" loading="lazy" width="320" height="180" />}<span class="pill on-thumb"><T ta={c.langLabelTa} en={c.langLabel} /></span></div>
             <div class="body">
-              <h3>{c.name}</h3>
-              <p class="sub">{c.subtitle}</p>
+              <h3><T ta={c.nameTa} en={c.name} /></h3>
+              <p class="sub"><T ta={c.subtitleTa} en={c.subtitle} /></p>
               <div class="meta" style="gap:8px">
                 <a class="btn small" href={link(`/enrol/${c.id}/`)}>Enrol</a>
-                <a class="btn ghost small" href={link(`/courses/${c.id}/`)}>Free videos</a>
+                <a class="btn ghost small" href={link(`/courses/${c.id}/`)}><T ta="இலவச வீடியோக்கள்" en="Free videos" /></a>
               </div>
             </div>
           </div>
@@ -51,8 +58,8 @@ const faqs = [
   </section>
   <section class="block">
     <div class="wrap prose">
-      <h2 class="section">Questions</h2>
-      {faqs.map(([q, a]) => <details class="panel" style="margin-bottom:12px"><summary style="font-weight:700;cursor:pointer">{q}</summary><p style="margin:10px 0 0">{a}</p></details>)}
+      <h2 class="section"><T ta="கேள்விகள்" en="Questions" /></h2>
+      {faqs.map(([qTa, aTa, q, a]) => <details class="panel" style="margin-bottom:12px"><summary style="font-weight:700;cursor:pointer"><T ta={qTa} en={q} /></summary><p style="margin:10px 0 0"><T ta={aTa} en={a} /></p></details>)}
     </div>
   </section>
 </Base>

@@ -19,6 +19,17 @@ Built with **Astro** (static site, very fast, good for Google), published by **G
 | `/about/`, `/contact/` | From the current site's About page; founders, Udyam number, social links |
 | Old URLs | 1,120 small redirect pages: all 1,033 old blog posts go to the matching video page, `/p/…` pages and `/search/label/…` to the matching page or course. Old links and Google results keep working |
 
+## Languages (Tamil default, English switch)
+
+Every page carries both languages; CSS shows one. Tamil is the default (`<html lang="ta">`); technical terms (software names, CAD, Login, Enrol, quiz, exam…) stay in English.
+
+- The **English / தமிழ்** button in the header switches; the choice is remembered (localStorage `cct-lang`). `?lang=en` or `?lang=ta` in a link forces it.
+- Inline text: `<T ta="…" en="…" />` (`src/components/T.astro`). Text with markup: `<T><Fragment slot="ta">…</Fragment><Fragment slot="en">…</Fragment></T>`. Whole blocks: `class="l-ta"` / `class="l-en"`.
+- Attributes that CSS cannot switch (placeholder, aria-label, `<option>`, `<title>`): `data-t={tx({ placeholder: [ta, en] })}`, from `src/lib/i18n.mjs`.
+- Course names and subtitles: `nameTa` / `subtitleTa` in `src/data/categories.mjs`. Founders: `roleTa`, `headlineTa`, `bioTa` in `src/config.mjs`.
+- Pages pass `titleTa` / `descriptionTa` to `Base`; meta tags use the Tamil text.
+- Video titles and descriptions come from YouTube and are shown as they are.
+
 ## Moodle course links (placeholders for now)
 
 Every **Enrol** / **Student login** button goes to the common link

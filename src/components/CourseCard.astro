@@ -1,20 +1,22 @@
 ---
 import { link } from '../lib/url.mjs';
+import T from './T.astro';
 const { course } = Astro.props;
+const pl = course.playlists.length;
 ---
 <a class="card" href={link(`/courses/${course.id}/`)}>
   <div class="thumb">
     {course.thumb && <img src={course.thumb} alt="" loading="lazy" width="320" height="180" />}
-    {course.certificate && <span class="pill on-thumb">Certificate</span>}
+    {course.certificate && <span class="pill on-thumb"><T ta="சான்றிதழ்" en="Certificate" /></span>}
   </div>
   <div class="body">
-    <h3>{course.name}</h3>
-    <p class="sub">{course.subtitle}</p>
+    <h3><T ta={course.nameTa} en={course.name} /></h3>
+    <p class="sub"><T ta={course.subtitleTa} en={course.subtitle} /></p>
     <div class="meta">
-      <span>{course.videoCount} videos</span>
+      <span><T ta={`${course.videoCount} வீடியோக்கள்`} en={`${course.videoCount} videos`} /></span>
       <span>·</span>
-      <span>{course.playlists.length} {course.playlists.length === 1 ? 'playlist' : 'playlists'}</span>
-      <span class="pill">{course.langLabel}</span>
+      <span>{pl} {pl === 1 ? 'playlist' : 'playlists'}</span>
+      <span class="pill"><T ta={course.langLabelTa} en={course.langLabel} /></span>
     </div>
   </div>
 </a>
