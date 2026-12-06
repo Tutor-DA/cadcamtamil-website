@@ -43,7 +43,7 @@ const n = totals.videos.toLocaleString('en-IN');
               <p style="margin:0;color:var(--muted);font-size:.92rem">{f.qual}</p>
               <p style="margin:6px 0 0;font-weight:600;font-size:.95rem"><T ta={f.headlineTa} en={f.headline} /></p>
             </div>
-            <p class="founder-bio"><T ta={f.bioTa} en={f.bio} /></p>
+            {f.bio && <p class="founder-bio"><T ta={f.bioTa} en={f.bio} /></p>}
             {f.highlights.length > 0 && <ul class="founder-bio">{f.highlights.map((h) => <li>{h}</li>)}</ul>}
             {f.link && <a class="btn ghost small" href={f.link} rel="noopener"><T ta="முழு விவரம் →" en="Full profile →" /></a>}
           </div>

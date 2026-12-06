@@ -25,8 +25,8 @@ export const SITE = {
       qual: 'M.E. (CAD/CAM Engineering), Anna University',
       headline: 'Mechanical Engineering Instructor · CAD/CAM, CNC & advanced manufacturing',
       headlineTa: 'Mechanical Engineering Instructor · CAD/CAM, CNC மற்றும் advanced manufacturing',
-      bio: 'More than 15 years in CAD/CAM, CNC machining and engineering education. CNC Workshop Instructor at the University of Doha for Science and Technology (UDST), Qatar, since 2022; earlier Mechanical Trainer at the University of Technology and Applied Sciences, Nizwa, Oman (2016–2022) and Head of Training & Development and PTC Authorised Trainer at DMW CNC Centre, Perundurai.',
-      bioTa: 'CAD/CAM, CNC machining மற்றும் பொறியியல் கல்வியில் 15 ஆண்டுகளுக்கும் மேலான அனுபவம். 2022 முதல் கத்தார், University of Doha for Science and Technology (UDST)-இல் CNC Workshop Instructor. இதற்கு முன் ஓமான், நிஸ்வா University of Technology and Applied Sciences-இல் Mechanical Trainer (2016–2022); பெருந்துறை DMW CNC Centre-இல் Head of Training & Development மற்றும் PTC Authorised Trainer.',
+      bio: '', // removed at the founder's request, 6 Dec 2026
+      bioTa: '',
       highlights: [
         'SOLIDWORKS Professional (CSWP) and Sheet Metal Professional (CSWP-SMTL)',
         'Autodesk Certified Professional: AutoCAD',
