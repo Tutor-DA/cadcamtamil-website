@@ -7,10 +7,9 @@ export const SITE = {
   slogan: 'தமிழ் மொழியில் கற்போம், பொறியியலில் ஒரு புரட்சி செய்வோம்',
   sloganEn: "Let's learn in Tamil and bring a revolution in engineering",
   description:
-    'Free CAD, CAM and CAE video courses in Tamil and English: AutoCAD, SolidWorks, PTC Creo, Siemens NX, CATIA, GD&T, CNC and more. Get certified on TutorDA.',
-  poweredBy: { name: 'TutorDA', url: 'https://tutorda.org' },
+    'Free CAD, CAM and CAE video courses in Tamil and English: AutoCAD, SolidWorks, PTC Creo, Siemens NX, CATIA, GD&T, CNC and more. Get certified with Cad Cam Tamil.',
   // From the current site's About page. Confirm with the client before launch.
-  email: 'cadcamtamil@hotmail.com',
+  email: 'support@cadcamtamil.in', // client, 6 Dec 2026
   phone: '+91 94445 22210',
   whatsapp: '919444522210', // TODO confirm this is the WhatsApp number to publish
   udyam: 'UDYAM-TN-28-0021478',

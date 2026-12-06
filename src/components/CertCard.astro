@@ -1,8 +1,8 @@
 ---
-/** Sidebar card: certificate on TutorDA Moodle for one course (or the general one). */
+import { link } from '../lib/url.mjs';
+/** Sidebar card: certificate course. The button goes through /enrol/ (2-second hand-off screen). */
 const { course } = Astro.props;
-import { MOODLE_DEFAULT } from '../data/moodle-links.mjs';
-const href = course?.moodle ?? MOODLE_DEFAULT;
+const href = link(course?.certificate ? `/enrol/${course.id}/` : '/enrol/');
 const name = course?.name ?? 'your course';
 ---
 <div class="cert-card">
@@ -14,6 +14,6 @@ const name = course?.name ?? 'your course';
     <li>Timed final exam</li>
     <li>Certificate with a verification code</li>
   </ul>
-  <a class="btn" href={href} rel="noopener">Enrol &amp; get certified →</a>
-  <small>You will sign in or create a free account on TutorDA (moodle.tutorda.org), then enrol in the course.</small>
+  <a class="btn" href={href}>Enrol &amp; get certified →</a>
+  <small>Sign in or create your free student account, then enrol in the course.</small>
 </div>

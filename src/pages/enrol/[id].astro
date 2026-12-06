@@ -1,0 +1,10 @@
+---
+import PoweredRedirect from '../../components/PoweredRedirect.astro';
+import { courses } from '../../lib/data.mjs';
+
+export function getStaticPaths() {
+  return courses.filter((c) => c.certificate).map((c) => ({ params: { id: c.id }, props: { course: c } }));
+}
+const { course } = Astro.props;
+---
+<PoweredRedirect to={course.moodle} course={`${course.name} (${course.langLabel})`} />

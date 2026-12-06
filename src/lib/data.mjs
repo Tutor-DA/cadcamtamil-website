@@ -10,7 +10,7 @@ export const youtube = yt;
 export const videos = yt.videos;
 export { shortTitle, CHANNELS };
 
-/** Categories that lead to a certificate on TutorDA Moodle. */
+/** Categories that lead to a certificate (assessed on the student portal). */
 const CERTIFICATE_KEYS = new Set(['autocad', 'solidworks', 'creo', 'nx', 'catia', 'fusion', 'gdt', 'drawing', 'cam', 'ansys']);
 
 export const courses = yt.channels.flatMap((ch) =>

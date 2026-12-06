@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import { SITE } from '../config.mjs';
 import { totals } from '../lib/data.mjs';
 ---
-<Base title="About us" description="Cad Cam Tamil teaches CAD, CAM and CAE software in Tamil to ITI, diploma and engineering students and professionals. Powered by TutorDA.">
+<Base title="About us" description="Cad Cam Tamil teaches CAD, CAM and CAE software in Tamil to ITI, diploma and engineering students and professionals.">
   <section class="course-hero">
     <div class="wrap">
       <div class="crumbs"><a href={link("/")}>Home</a> › About</div>
@@ -44,12 +44,6 @@ import { totals } from '../lib/data.mjs';
             {f.link && <a class="btn ghost small" href={f.link} rel="noopener">Full profile →</a>}
           </div>
         ))}
-        <div class="panel partner">
-          <div class="logo-box"><img src={link("/img/owl.webp")} alt="" width="80" height="73" style="margin:0 auto 6px" />Cad Cam Tamil</div>
-          <span class="x">×</span>
-          <div class="logo-box" style="font-size:1.3rem;color:var(--brand-deep)">TutorDA</div>
-          <p style="flex-basis:100%;margin:8px 0 0;color:var(--muted)">Our courses, assessments and certificates run on <a href={SITE.poweredBy.url} rel="noopener">TutorDA</a>'s learning platform.</p>
-        </div>
       </div>
     </div>
   </section>

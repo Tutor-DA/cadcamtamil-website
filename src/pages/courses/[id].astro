@@ -10,7 +10,7 @@ export function getStaticPaths() {
 }
 const { course } = Astro.props;
 const other = courses.find((c) => c.key === course.key && c.lang !== course.lang);
-const desc = `${course.name} course in ${course.langLabel}: ${course.videoCount} free video lessons. ${course.subtitle}. Certificate on TutorDA.`;
+const desc = `${course.name} course in ${course.langLabel}: ${course.videoCount} free video lessons. ${course.subtitle}.${course.certificate ? ' Certificate available.' : ''}`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Course',

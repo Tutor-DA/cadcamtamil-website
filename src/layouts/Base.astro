@@ -6,7 +6,6 @@ import '@fontsource/noto-sans-tamil/400.css';
 import '@fontsource/noto-sans-tamil/700.css';
 import '../styles/global.css';
 import { SITE } from '../config.mjs';
-import { MOODLE_DEFAULT } from '../data/moodle-links.mjs';
 
 interface Props {
   title?: string;
@@ -42,7 +41,6 @@ const org = {
   slogan: SITE.tagline,
   email: SITE.email,
   sameAs: Object.values(SITE.social),
-  parentOrganization: { '@type': 'Organization', name: SITE.poweredBy.name, url: SITE.poweredBy.url },
 };
 const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
@@ -83,7 +81,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
         <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button>
         <nav class="nav" id="nav">
           {nav.map((n) => <a href={n.href} aria-current={isOn(n.href) ? 'page' : undefined}>{n.label}</a>)}
-          <a class="btn small" href={MOODLE_DEFAULT} rel="noopener">Student login</a>
+          <a class="btn small" href={link("/enrol/")}>Student login</a>
         </nav>
       </div>
     </header>
@@ -97,7 +95,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
             <a class="logo" href={link("/")} style="color:#fff"><img src={link("/img/owl.webp")} alt="" width="44" height="44" /><span>Cad Cam Tamil</span></a>
             <p style="margin:10px 0 2px"><b>{SITE.tagline}</b></p>
             <p class="ta" style="margin:0">{SITE.taglineTa}</p>
-            <p style="margin:12px 0 0">Courses and certification <a href={SITE.poweredBy.url} rel="noopener">powered by TutorDA</a>.</p>
+            <p style="margin:12px 0 0">Free CAD, CAM and CAE courses in Tamil and English, with certificates.</p>
           </div>
           <div>
             <h4>Learn</h4>
@@ -135,7 +133,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
         </div>
         <div class="fine">
           <span>© {new Date().getFullYear()} Cad Cam Tamil · Udyam {SITE.udyam}</span>
-          <span>Learning platform powered by <a href={SITE.poweredBy.url} rel="noopener">TutorDA</a></span>
+          <span><a href={link("/enrol/")}>Student login</a> · <a href={link("/certification/")}>Get certified</a></span>
         </div>
       </div>
     </footer>

@@ -1,0 +1,60 @@
+---
+/**
+ * Hand-off screen: shown when a learner clicks Enrol / Student login / a certificate button.
+ * Shows "Powered by TutorDA" for 2 seconds, then opens the course on the learning platform (Moodle).
+ * This is the ONLY place the website mentions TutorDA (client's wish, 6 Dec 2026).
+ */
+import '@fontsource/lemon/400.css';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { link } from '../lib/url.mjs';
+
+interface Props { to: string; course?: string }
+const { to, course } = Astro.props;
+const DELAY = 2000;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`3; url=${to}`} />
+    <title>{course ? `${course} · ` : ''}Opening your course… | Cad Cam Tamil</title>
+    <link rel="icon" type="image/png" href={link('/favicon.png')} />
+    <meta name="theme-color" content="#F05A28" />
+  </head>
+  <body class="handoff">
+    <main>
+      <img class="owl" src={link('/img/owl.webp')} alt="Cad Cam Tamil" width="120" height="109" />
+      <p class="opening">{course ? <>Opening <b>{course}</b></> : 'Opening the student portal'}</p>
+      <div class="powered">
+        <span>Powered by</span>
+        <div class="tda"><img src={link('/img/tutorda-icon.png')} alt="" width="64" height="64" /><b>TutorDA</b></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <a class="continue" href={to}>Continue now →</a>
+    </main>
+    <script define:vars={{ to, DELAY }}>
+      setTimeout(() => location.replace(to), DELAY);
+    </script>
+    <style>
+      .handoff { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #fff 0, var(--bg) 70%); margin: 0; }
+      .handoff main { text-align: center; padding: 24px; animation: fade-in .35s ease-out both; }
+      .owl { width: 110px; margin: 0 auto 10px; }
+      .opening { margin: 0 0 26px; color: var(--muted); font-size: 1.05rem; }
+      .opening b { color: var(--text); }
+      .powered span { display: block; text-transform: uppercase; letter-spacing: 3px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+      .tda { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; animation: pop .6s .2s cubic-bezier(.3,1.5,.5,1) both; }
+      .tda img { width: 64px; height: 64px; }
+      .tda b { font-family: var(--font); font-weight: 800; font-size: 2.5rem; color: #f26b1d; letter-spacing: -.5px; }
+      .bar { width: 220px; height: 5px; border-radius: 3px; background: var(--brand-soft); margin: 26px auto 18px; overflow: hidden; }
+      .bar i { display: block; height: 100%; width: 100%; background: var(--brand); transform-origin: left; animation: fill 2s linear both; }
+      .continue { font-size: .9rem; font-weight: 600; }
+      @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      @keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+      @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .tda, .handoff main { animation: none; } }
+    </style>
+  </body>
+</html>

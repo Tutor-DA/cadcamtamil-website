@@ -5,7 +5,6 @@ import CourseCard from '../components/CourseCard.astro';
 import VideoCard from '../components/VideoCard.astro';
 import { SITE } from '../config.mjs';
 import { courses, totals, latest, compact } from '../lib/data.mjs';
-import { MOODLE_DEFAULT } from '../data/moodle-links.mjs';
 
 const software = courses.filter((c) => c.lang === 'ta' && c.software).sort((a, b) => b.videoCount - a.videoCount);
 const english = courses.filter((c) => c.lang === 'en' && c.software).sort((a, b) => b.videoCount - a.videoCount);
@@ -16,7 +15,7 @@ const newest = latest('ta', 8);
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="badge-powered">Learning platform powered by <b>TutorDA</b></span>
+        <span class="badge-powered">Free CAD courses in <b>Tamil</b> &amp; <b>English</b></span>
         <h1>Cad Cam Tamil</h1>
         <p class="tag">{SITE.tagline}</p>
         <p class="tag-ta ta">{SITE.taglineTa}</p>
@@ -41,11 +40,11 @@ const newest = latest('ta', 8);
   <section class="block alt">
     <div class="wrap">
       <h2 class="section">Learn free. Get certified.</h2>
-      <p class="lead">Every lesson is free to watch. When you want proof of your skills, take the assessment on our learning platform, powered by TutorDA.</p>
+      <p class="lead">Every lesson is free to watch. When you want proof of your skills, take the assessment on our student portal and earn a certificate.</p>
       <div class="steps" style="margin-top:30px">
         <div class="step"><span class="free">FREE</span><h3>Watch the course</h3><p>Step-by-step video lessons in Tamil and English, on this website, YouTube and our app.</p></div>
         <div class="step"><span class="free">FREE</span><h3>Practise</h3><p>Weekly CAD Challenges and practice quizzes to test what you learnt.</p></div>
-        <div class="step"><span class="free" style="color:var(--brand-deep)">CERTIFICATE</span><h3>Get certified</h3><p>Enrol on TutorDA, complete the quizzes, practical tasks and final exam, and earn your certificate.</p></div>
+        <div class="step"><span class="free" style="color:var(--brand-deep)">CERTIFICATE</span><h3>Get certified</h3><p>Enrol on our student portal, complete the quizzes, practical tasks and final exam, and earn your certificate.</p></div>
       </div>
     </div>
   </section>
@@ -103,10 +102,11 @@ const newest = latest('ta', 8);
         <a class="btn ghost" href={link("/about/")}>About us</a>
       </div>
       <div class="panel partner">
-        <div class="logo-box"><img src={link("/img/owl.webp")} alt="" width="90" height="82" style="margin:0 auto 6px" />Cad Cam Tamil</div>
-        <span class="x">×</span>
-        <div class="logo-box" style="font-size:1.4rem;color:var(--brand-deep)">TutorDA</div>
-        <p style="flex-basis:100%;margin:8px 0 0;color:var(--muted)">Cad Cam Tamil courses, assessments and certificates are delivered on TutorDA's learning platform.</p>
+        <img src={link("/img/owl.webp")} alt="" width="150" height="137" />
+        <p class="ta" style="flex-basis:100%;margin:6px 0 0;font-weight:700;font-size:1.1rem">{SITE.slogan}</p>
+        <p style="flex-basis:100%;margin:0;color:var(--muted)">Subscribe for new lessons every week</p>
+        <a class="btn small" href={SITE.social.youtubeTa} rel="noopener">YouTube · Tamil</a>
+        <a class="btn ghost small" href={SITE.social.youtubeEn} rel="noopener">YouTube · English</a>
       </div>
     </div>
   </section>
@@ -116,9 +116,9 @@ const newest = latest('ta', 8);
       <div class="cta-band">
         <div>
           <h2>Ready to get certified?</h2>
-          <p>Sign in to TutorDA, enrol in your course and start the assessment.</p>
+          <p>Sign in to the student portal, enrol in your course and start the assessment.</p>
         </div>
-        <a class="btn" href={MOODLE_DEFAULT} rel="noopener">Student login →</a>
+        <a class="btn" href={link("/enrol/")}>Student login →</a>
       </div>
     </div>
   </section>
