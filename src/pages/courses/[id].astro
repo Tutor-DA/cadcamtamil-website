@@ -1,0 +1,75 @@
+---
+import { link } from '../../lib/url.mjs';
+import Base from '../../layouts/Base.astro';
+import CertCard from '../../components/CertCard.astro';
+import { courses, videos, shortTitle, summary } from '../../lib/data.mjs';
+import { SITE } from '../../config.mjs';
+
+export function getStaticPaths() {
+  return courses.map((course) => ({ params: { id: course.id }, props: { course } }));
+}
+const { course } = Astro.props;
+const other = courses.find((c) => c.key === course.key && c.lang !== course.lang);
+const desc = `${course.name} course in ${course.langLabel}: ${course.videoCount} free video lessons. ${course.subtitle}. Certificate on TutorDA.`;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: `${course.name} (${course.langLabel})`,
+  description: desc,
+  inLanguage: course.lang === 'ta' ? 'ta' : 'en',
+  provider: { '@type': 'Organization', name: SITE.name, sameAs: SITE.url },
+  offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'INR' },
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `${course.videoCount} videos` },
+};
+---
+<Base title={`${course.name} course in ${course.langLabel}`} description={desc} image={course.thumb || undefined} jsonLd={ld}>
+  <section class="course-hero">
+    <div class="wrap">
+      <div class="crumbs"><a href={link("/")}>Home</a> › <a href={link("/courses/")}>Courses</a> › {course.name}</div>
+      <h1>{course.name}</h1>
+      <p>{course.subtitle}</p>
+      <div class="facts">
+        <span>{course.videoCount} videos</span>
+        <span>{course.playlists.length} {course.playlists.length === 1 ? 'playlist' : 'playlists'}</span>
+        <span>{course.langLabel}</span>
+        <span>Free to watch</span>
+        {course.certificate && <span>Certificate available</span>}
+      </div>
+      {other && <p style="margin-top:14px;font-size:.95rem">Also in <a href={link(`/courses/${other.id}/`)} style="text-decoration:underline">{other.langLabel}</a></p>}
+    </div>
+  </section>
+  <div class="wrap layout">
+    <div>
+      {course.playlists.map((p, i) => (
+        <details class="playlist" open={i === 0}>
+          <summary>
+            <img src={p.thumb} alt="" loading="lazy" width="120" height="68" />
+            <div>
+              <h3>{shortTitle(p.title)}</h3>
+              <span class="count">{p.videos.length} videos{p.description ? ` · ${summary(p.description, 90)}` : ''}</span>
+            </div>
+          </summary>
+          <ol>
+            {p.videos.map((id) => videos[id] && (
+              <li><a href={link(`/watch/${id}/`)}><img src={videos[id].thumb} alt="" loading="lazy" width="96" height="54" /><span>{videos[id].title}</span></a></li>
+            ))}
+          </ol>
+        </details>
+      ))}
+    </div>
+    <aside class="side">
+      {course.certificate ? <CertCard course={course} /> : (
+        <div class="cert-card">
+          <h3>Practise and grow</h3>
+          <p style="color:var(--muted)">These videos support your learning. Certificates are offered for the software courses.</p>
+          <a class="btn" href={link("/certification/")}>See certificate courses</a>
+        </div>
+      )}
+      <div class="panel">
+        <b>Watch on YouTube</b>
+        <p style="margin:6px 0 10px;color:var(--muted)">Subscribe to {course.channel.name} for new lessons every week.</p>
+        <a class="btn ghost small" href={course.channel.url} rel="noopener">{course.channel.handle}</a>
+      </div>
+    </aside>
+  </div>
+</Base>

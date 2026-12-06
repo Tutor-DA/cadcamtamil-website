@@ -1,0 +1,20 @@
+---
+import { link } from '../lib/url.mjs';
+const { course } = Astro.props;
+---
+<a class="card" href={link(`/courses/${course.id}/`)}>
+  <div class="thumb">
+    {course.thumb && <img src={course.thumb} alt="" loading="lazy" width="320" height="180" />}
+    {course.certificate && <span class="pill on-thumb">Certificate</span>}
+  </div>
+  <div class="body">
+    <h3>{course.name}</h3>
+    <p class="sub">{course.subtitle}</p>
+    <div class="meta">
+      <span>{course.videoCount} videos</span>
+      <span>·</span>
+      <span>{course.playlists.length} {course.playlists.length === 1 ? 'playlist' : 'playlists'}</span>
+      <span class="pill">{course.langLabel}</span>
+    </div>
+  </div>
+</a>

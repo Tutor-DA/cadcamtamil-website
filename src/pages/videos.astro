@@ -1,0 +1,63 @@
+---
+import { link } from '../lib/url.mjs';
+import Base from '../layouts/Base.astro';
+import { courses, totals } from '../lib/data.mjs';
+const names = [...new Map(courses.map((c) => [c.key, c.name])).entries()];
+---
+<Base title="Video library" description={`Search all ${totals.videos} free CAD, CAM and CAE video lessons from Cad Cam Tamil.`}>
+  <section class="course-hero">
+    <div class="wrap">
+      <h1>Video library</h1>
+      <p>Search {totals.videos.toLocaleString('en-IN')} free lessons in Tamil and English.</p>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <div class="searchbar" role="search">
+        <input id="q" type="search" placeholder="Search: e.g. sheet metal, flatness, extrude…" aria-label="Search videos" />
+        <select id="lang" aria-label="Language"><option value="">All languages</option><option value="ta">Tamil</option><option value="en">English</option></select>
+        <select id="course" aria-label="Course"><option value="">All courses</option>{names.map(([k, n]) => <option value={k}>{n}</option>)}</select>
+      </div>
+      <p id="count" style="color:var(--muted)">Loading…</p>
+      <div class="grid videos" id="results"></div>
+      <p style="text-align:center;margin-top:24px"><button class="btn ghost" id="more" hidden>Show more</button></p>
+    </div>
+  </section>
+  <script>
+    type Row = [string, string, string, string, string, string];
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const params = new URLSearchParams(location.search);
+    $('q').value = params.get('q') ?? '';
+    let rows: Row[] = [];
+    let shown = 0;
+    let hits: Row[] = [];
+    const PAGE = 24;
+    const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+    function card(r: Row) {
+      const d = new Date(r[2]).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      return `<a class="card video-card" href="${BASE}/watch/${r[0]}/"><div class="thumb"><img src="https://i.ytimg.com/vi/${r[0]}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></div><div class="body"><h3>${esc(r[1])}</h3><div class="meta"><span>${d}</span><span class="pill">${r[3] === 'en' ? 'English' : 'Tamil'}</span>${r[5] ? `<span>${esc(r[5])}</span>` : ''}</div></div></a>`;
+    }
+    function render(reset = true) {
+      if (reset) {
+        const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+        const lang = $('lang').value;
+        const course = $('course').value;
+        hits = rows.filter((r) => (!lang || r[3] === lang) && (!course || r[4].replace(/^en-/, '') === course) && words.every((w) => r[1].toLowerCase().includes(w)));
+        shown = 0;
+        $('results').innerHTML = '';
+      }
+      const next = hits.slice(shown, shown + PAGE);
+      $('results').insertAdjacentHTML('beforeend', next.map(card).join(''));
+      shown += next.length;
+      $('count').textContent = `${hits.length.toLocaleString('en-IN')} videos`;
+      ($('more') as unknown as HTMLButtonElement).hidden = shown >= hits.length;
+    }
+    fetch(`${BASE}/data/videos.json`).then((r) => r.json()).then((d) => { rows = d; render(); });
+    let t: number | undefined;
+    $('q').addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(render, 150); });
+    $('lang').addEventListener('change', () => render());
+    $('course').addEventListener('change', () => render());
+    $('more').addEventListener('click', () => render(false));
+  </script>
+</Base>

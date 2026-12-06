@@ -1,0 +1,36 @@
+---
+import { link } from '../lib/url.mjs';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../config.mjs';
+---
+<Base title="Contact us" description="Contact Cad Cam Tamil for courses, certificates, training, webinars and business enquiries.">
+  <section class="course-hero">
+    <div class="wrap">
+      <div class="crumbs"><a href={link("/")}>Home</a> › Contact</div>
+      <h1>Contact us</h1>
+      <p>Courses, certificates, corporate training, webinars and advertising.</p>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap two">
+      <div class="panel">
+        <h3>Write or call</h3>
+        <p><b>Email:</b> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        <p><b>Phone:</b> <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a></p>
+        {SITE.whatsapp && <p><a class="btn" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">Chat on WhatsApp</a></p>}
+        <p style="color:var(--muted);font-size:.92rem">For help with your TutorDA login, enrolment or certificate, email us with your registered e-mail address and course name.</p>
+      </div>
+      <div class="panel">
+        <h3>Follow us</h3>
+        <ul style="padding-left:18px;line-height:2">
+          <li><a href={SITE.social.youtubeTa} rel="noopener">YouTube: Cad Cam Tamil (Tamil)</a></li>
+          <li><a href={SITE.social.youtubeEn} rel="noopener">YouTube: Cad Cam Engg (English)</a></li>
+          <li><a href={SITE.social.facebook} rel="noopener">Facebook</a></li>
+          <li><a href={SITE.social.instagram} rel="noopener">Instagram</a></li>
+          <li><a href={SITE.social.telegram} rel="noopener">Telegram</a></li>
+        </ul>
+        {SITE.playStore ? <a class="btn ghost" href={SITE.playStore} rel="noopener">Get the Android app</a> : <p style="color:var(--muted)">Our new Android app is coming soon.</p>}
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,12 @@
+---
+import { link } from '../lib/url.mjs';
+import { fmtDate } from '../lib/data.mjs';
+const { video } = Astro.props;
+---
+<a class="card video-card" href={link(`/watch/${video.id}/`)}>
+  <div class="thumb"><img src={video.thumb} alt="" loading="lazy" width="320" height="180" /></div>
+  <div class="body">
+    <h3>{video.title}</h3>
+    <div class="meta"><span>{fmtDate(video.published)}</span><span class="pill">{video.lang === 'en' ? 'English' : 'Tamil'}</span></div>
+  </div>
+</a>

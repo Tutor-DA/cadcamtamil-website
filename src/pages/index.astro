@@ -1,0 +1,125 @@
+---
+import { link } from '../lib/url.mjs';
+import Base from '../layouts/Base.astro';
+import CourseCard from '../components/CourseCard.astro';
+import VideoCard from '../components/VideoCard.astro';
+import { SITE } from '../config.mjs';
+import { courses, totals, latest, compact } from '../lib/data.mjs';
+import { MOODLE_DEFAULT } from '../data/moodle-links.mjs';
+
+const software = courses.filter((c) => c.lang === 'ta' && c.software).sort((a, b) => b.videoCount - a.videoCount);
+const english = courses.filter((c) => c.lang === 'en' && c.software).sort((a, b) => b.videoCount - a.videoCount);
+const extras = courses.filter((c) => c.lang === 'ta' && !c.software && c.key !== 'more');
+const newest = latest('ta', 8);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <span class="badge-powered">Learning platform powered by <b>TutorDA</b></span>
+        <h1>Cad Cam Tamil</h1>
+        <p class="tag">{SITE.tagline}</p>
+        <p class="tag-ta ta">{SITE.taglineTa}</p>
+        <p class="slogan"><span class="ta">{SITE.slogan}</span><small>{SITE.sloganEn}</small></p>
+        <div class="ctas">
+          <a class="btn" href={link("/courses/")}>Browse free courses</a>
+          <a class="btn ghost" href={link("/certification/")}>Get certified</a>
+        </div>
+      </div>
+      <div class="owl-stage"><img src={link("/img/owl.webp")} alt="Cad Cam Tamil owl mascot" width="640" height="582" /></div>
+    </div>
+    <div class="wrap stats-wrap">
+      <div class="stats">
+        <div class="stat"><b>{totals.videos.toLocaleString('en-IN')}+</b><span>Video lessons</span></div>
+        <div class="stat"><b>{totals.playlists}</b><span>Playlists</span></div>
+        <div class="stat"><b>{compact(totals.subscribers)}+</b><span>YouTube subscribers</span></div>
+        <div class="stat"><b>15+</b><span>Years of industry experience</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="section">Learn free. Get certified.</h2>
+      <p class="lead">Every lesson is free to watch. When you want proof of your skills, take the assessment on our learning platform, powered by TutorDA.</p>
+      <div class="steps" style="margin-top:30px">
+        <div class="step"><span class="free">FREE</span><h3>Watch the course</h3><p>Step-by-step video lessons in Tamil and English, on this website, YouTube and our app.</p></div>
+        <div class="step"><span class="free">FREE</span><h3>Practise</h3><p>Weekly CAD Challenges and practice quizzes to test what you learnt.</p></div>
+        <div class="step"><span class="free" style="color:var(--brand-deep)">CERTIFICATE</span><h3>Get certified</h3><p>Enrol on TutorDA, complete the quizzes, practical tasks and final exam, and earn your certificate.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2 class="section">Software courses in Tamil</h2><p class="lead" style="margin:0">Start from zero and go to industry level.</p></div>
+        <a class="btn ghost small" href={link("/courses/")}>All courses →</a>
+      </div>
+      <div class="grid">{software.map((c) => <CourseCard course={c} />)}</div>
+    </div>
+  </section>
+
+  {english.length > 0 && (
+    <section class="block alt">
+      <div class="wrap">
+        <div class="section-head">
+          <div><h2 class="section">Courses in English</h2><p class="lead" style="margin:0">From our English channel, Cad Cam Engg.</p></div>
+        </div>
+        <div class="grid">{english.map((c) => <CourseCard course={c} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <div><h2 class="section">Latest videos</h2></div>
+        <a class="btn ghost small" href={link("/videos/")}>Video library →</a>
+      </div>
+      <div class="grid videos">{newest.map((v) => <VideoCard video={v} />)}</div>
+    </div>
+  </section>
+
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="section">Practice, careers and more</h2>
+      <div class="grid" style="margin-top:18px">{extras.map((c) => <CourseCard course={c} />)}</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap two" style="align-items:center">
+      <div>
+        <h2 class="section">Why Cad Cam Tamil?</h2>
+        <p class="ta" style="font-weight:600">எங்கள் நோக்கம் பொறியியல் மாணவர்களுக்கு CAD, CAM &amp; CAE மென்பொருள் பயிற்சி தமிழ் மொழியில் கொடுக்க வேண்டும் என்பதே.</p>
+        <p>We teach CAD, CAM and CAE software to ITI, diploma and engineering students and working professionals, in their own language, and keep them up to date with the latest software.</p>
+        <ul>
+          <li>Autodesk certified professional and PTC authorised trainer</li>
+          <li>15+ years of CAD/CAM/CAE industry experience</li>
+          <li>10+ years of online and offline teaching, international webinars</li>
+          <li>Registered with the Government of India (Udyam {SITE.udyam})</li>
+        </ul>
+        <a class="btn ghost" href={link("/about/")}>About us</a>
+      </div>
+      <div class="panel partner">
+        <div class="logo-box"><img src={link("/img/owl.webp")} alt="" width="90" height="82" style="margin:0 auto 6px" />Cad Cam Tamil</div>
+        <span class="x">×</span>
+        <div class="logo-box" style="font-size:1.4rem;color:var(--brand-deep)">TutorDA</div>
+        <p style="flex-basis:100%;margin:8px 0 0;color:var(--muted)">Cad Cam Tamil courses, assessments and certificates are delivered on TutorDA's learning platform.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Ready to get certified?</h2>
+          <p>Sign in to TutorDA, enrol in your course and start the assessment.</p>
+        </div>
+        <a class="btn" href={MOODLE_DEFAULT} rel="noopener">Student login →</a>
+      </div>
+    </div>
+  </section>
+</Base>

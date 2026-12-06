@@ -1,0 +1,19 @@
+---
+/** Sidebar card: certificate on TutorDA Moodle for one course (or the general one). */
+const { course } = Astro.props;
+import { MOODLE_DEFAULT } from '../data/moodle-links.mjs';
+const href = course?.moodle ?? MOODLE_DEFAULT;
+const name = course?.name ?? 'your course';
+---
+<div class="cert-card">
+  <span class="pill green">Certificate course</span>
+  <h3 style="margin-top:10px">Get certified in {name}</h3>
+  <p style="margin:0;color:var(--muted)">Watch free here. When you are ready, take the assessment on our learning platform and earn a certificate.</p>
+  <ul>
+    <li>Unit quizzes and practical tasks</li>
+    <li>Timed final exam</li>
+    <li>Certificate with a verification code</li>
+  </ul>
+  <a class="btn" href={href} rel="noopener">Enrol &amp; get certified →</a>
+  <small>You will sign in or create a free account on TutorDA (moodle.tutorda.org), then enrol in the course.</small>
+</div>

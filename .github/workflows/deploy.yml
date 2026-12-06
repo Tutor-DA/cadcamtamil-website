@@ -1,0 +1,54 @@
+# Builds www.cadcamtamil.in and publishes it on GitHub Pages.
+# Runs on every push to main, every day at 06:30 IST (to pick up new YouTube videos), and on demand.
+# Needs: repository secret YT_API_KEY (a Google API key limited to the YouTube Data API v3).
+# Without the secret, the build uses the committed src/data/youtube.json.
+name: Build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh YouTube courses and videos
+        run: npm run fetch
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+      - name: Build
+        run: |
+          # Before the domain switch the site lives under /<repo>/; with public/CNAME it is at the root.
+          if [ ! -f public/CNAME ]; then export SITE_BASE="/${GITHUB_REPOSITORY#*/}"; fi
+          npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
