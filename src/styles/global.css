@@ -232,6 +232,15 @@ html:not([data-lang='en']) .l-en, html[data-lang='en'] .l-ta { display: none !im
 .nav a { white-space: nowrap; }
 @media (min-width: 1241px) { .nav a { padding: 8px 10px; font-size: 0.92rem; } .site-header .wrap { gap: 12px; } }
 @media (max-width: 380px) { .logo span { font-size: 1rem; } .logo img { width: 34px; height: 34px; } .site-header .wrap { gap: 10px; } }
+/* Smallest phones (320–359px): keep logo, language button and menu button inside the screen. */
+@media (max-width: 359px) {
+  .site-header .wrap { padding: 0 12px; gap: 8px; }
+  .logo { gap: 6px; }
+  .logo img { width: 30px; height: 30px; }
+  .logo span { font-size: 0.95rem; }
+  .lang-btn { padding: 4px 9px; font-size: 0.8rem; margin-left: auto; }
+  .menu-btn { font-size: 1.45rem; padding: 0 2px; margin-left: 2px; }
+}
 @media (min-width: 1241px) { .nav .nav-home { display: none; } }
 .founder-line { color: var(--brand-deep); font-size: 1.1rem; }
 
