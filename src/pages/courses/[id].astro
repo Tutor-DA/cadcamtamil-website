@@ -48,7 +48,7 @@ const ld = {
           <summary>
             <img src={p.thumb} alt="" loading="lazy" width="120" height="68" />
             <div>
-              <h3>{shortTitle(p.title)}</h3>
+              <h3>{p.titleTa ? <T ta={p.titleTa} en={p.title} /> : shortTitle(p.title)}</h3>
               <span class="count"><T ta={`${p.videos.length} வீடியோக்கள்`} en={`${p.videos.length} videos`} />{p.description ? ` · ${summary(p.description, 90)}` : ''}</span>
             </div>
           </summary>
