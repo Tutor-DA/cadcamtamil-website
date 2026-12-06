@@ -22,7 +22,7 @@ export const SITE = {
       role: 'Founder',
       roleTa: 'நிறுவனர்',
       photo: '/img/team/sridhar.webp',
-      qual: 'M.E. (CAD/CAM Engineering), Anna University',
+      qual: 'M.E. (CAD/CAM Engineering)',
       headline: 'Mechanical Engineering Instructor · CAD/CAM, CNC & advanced manufacturing',
       headlineTa: 'Mechanical Engineering Instructor · CAD/CAM, CNC மற்றும் advanced manufacturing',
       bio: '', // removed at the founder's request, 6 Dec 2026
