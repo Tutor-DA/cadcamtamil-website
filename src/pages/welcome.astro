@@ -1,0 +1,307 @@
+---
+/**
+ * Daily welcome tour (like tutorda.org's "Meet DA"): opens once a day from the home page.
+ * 1 Thirukkural of the day + meaning · 2 About · 3 Courses · 4 Certificate · 5 Weekly CAD Challenge · 6 Start.
+ * The Cad Cam Tamil owl (the logo character) is animated on every slide.
+ * Kurals: src/data/kural.json (110 kurals, chapters 42–48, 51, 71–73), one a day from `start`, then again.
+ * ?intro=show on the home page replays it; "Skip" or ?intro=skip goes straight to the home page.
+ */
+import '@fontsource/lemon/400.css';
+import '@fontsource-variable/inter';
+import '@fontsource/noto-sans-tamil/400.css';
+import '@fontsource/noto-sans-tamil/700.css';
+import '../styles/global.css';
+import T from '../components/T.astro';
+import { link } from '../lib/url.mjs';
+import { tx, HEAD_SCRIPT, BODY_SCRIPT } from '../lib/i18n.mjs';
+import { SITE } from '../config.mjs';
+import { courses, totals, compact } from '../lib/data.mjs';
+import kural from '../data/kural.json';
+
+const software = courses.filter((c) => c.lang === 'ta' && c.software).sort((a, b) => b.videoCount - a.videoCount);
+// Build-day kural, replaced in the browser by today's (the site is rebuilt daily anyway).
+const DAY = 24 * 3600 * 1000;
+const dayIndex = (now: number) => Math.max(0, Math.floor((now + 5.5 * 3600 * 1000 - Date.parse(`${kural.start}T00:00:00Z`)) / DAY));
+const k0 = kural.items[dayIndex(Date.now()) % kural.items.length];
+const SLIDES = 6;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<!doctype html>
+<html lang="ta">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <script is:inline set:html={HEAD_SCRIPT} />
+    <title data-t={tx({ text: ['வணக்கம் | Cad Cam Tamil', 'Welcome | Cad Cam Tamil'] })}>வணக்கம் | Cad Cam Tamil</title>
+    <link rel="icon" type="image/png" href={link('/favicon.png')} />
+    <meta name="theme-color" content="#F05A28" />
+  </head>
+  <body class="iw">
+    <header class="iw-top">
+      <a class="iw-logo" href={link('/?intro=skip')}><img src={link('/img/owl.webp')} alt="" width="34" height="31" /><span>Cad Cam Tamil</span></a>
+      <button class="lang-btn" type="button" aria-pressed="false"><T ta="English" en="தமிழ்" /></button>
+      <a class="iw-skip" href={link('/?intro=skip')}><T ta="முதன்மைப் பக்கம் ›" en="Skip to main page ›" /></a>
+    </header>
+
+    <nav class="iw-count" aria-label="Slides">
+      <button type="button" data-go="-1" aria-label="Previous">▲</button>
+      <span><b id="iw-n">01</b> / {pad(SLIDES)}</span>
+      <button type="button" data-go="1" aria-label="Next">▼</button>
+    </nav>
+
+    <main class="iw-scroll" id="iw">
+      <!-- 1 · Thirukkural of the day -->
+      <section class="iw-s s-kural" data-i="1">
+        <div class="stage">
+          <p class="bubble"><T ta="இன்றைய திருக்குறள் 🙏" en="Today's Thirukkural 🙏" /></p>
+          <div class="owl pose-bow"><img src={link('/img/owl.webp')} alt="Cad Cam Tamil owl" width="640" height="576" /></div>
+        </div>
+        <article class="card kural-card">
+          <p class="kicker"><T ta="திருக்குறள்" en="Thirukkural" /> · <span id="k-n">{k0.n}</span></p>
+          <p class="chapter" id="k-ch"><T ta={`அதிகாரம் ${k0.ch} · ${k0.chTa}`} en={`Chapter ${k0.ch} · ${k0.chEn}`} /></p>
+          <blockquote class="kural" lang="ta"><span id="k-l1">{k0.l1}</span><br /><span id="k-l2">{k0.l2}</span></blockquote>
+          <p class="label"><T ta="பொருள் (G. U. Pope ஆங்கில மொழிபெயர்ப்பு)" en="Meaning (translation by G. U. Pope)" /></p>
+          <p class="pope" lang="en" id="k-pope">{k0.pope}</p>
+          <p class="meaning" lang="en" id="k-meaning">{k0.meaning}</p>
+          <p class="note"><T ta="ஒவ்வொரு நாளும் ஒரு புதிய குறள் · கல்வி, அறிவு, அவை பற்றிய 110 குறள்கள்" en="A new kural every day · 110 kurals on learning, knowledge and speaking before the learned" /></p>
+        </article>
+      </section>
+
+      <!-- 2 · About -->
+      <section class="iw-s" data-i="2">
+        <div class="stage">
+          <p class="bubble"><T ta="வணக்கம்! நாங்கள் Cad Cam Tamil" en="Vanakkam! We are Cad Cam Tamil" /></p>
+          <div class="owl pose-wave"><img src={link('/img/owl.webp')} alt="" width="640" height="576" /></div>
+        </div>
+        <article class="card">
+          <p class="kicker">01 — <T ta="எங்களைப் பற்றி" en="About us" /></p>
+          <h2><T ta={SITE.taglineTa} en={SITE.tagline} /></h2>
+          <p><T ta="ITI, Diploma, Engineering மாணவர்களுக்கும் பணிபுரியும் professionals-க்கும் CAD, CAM, CAE software-களில் professional பயிற்சி அளிக்கிறோம்." en="We provide professional training in CAD, CAM, and CAE software for ITI, diploma, and engineering students, as well as working professionals." /></p>
+          <div class="nums">
+            <div><b>{totals.videos.toLocaleString('en-IN')}+</b><span><T ta="வீடியோ பாடங்கள்" en="Video lessons" /></span></div>
+            <div><b>{compact(totals.subscribers)}+</b><span>YouTube subscribers</span></div>
+            <div><b>15+</b><span><T ta="ஆண்டு அனுபவம்" en="Years' experience" /></span></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3 · Courses -->
+      <section class="iw-s" data-i="3">
+        <div class="stage">
+          <p class="bubble"><T ta="தமிழிலும் ஆங்கிலத்திலும் இலவசப் பாடங்கள்" en="Free lessons in Tamil and English" /></p>
+          <div class="owl pose-tilt"><img src={link('/img/owl.webp')} alt="" width="640" height="576" /></div>
+        </div>
+        <article class="card">
+          <p class="kicker">02 — <T ta="பாடநெறிகள்" en="Courses" /></p>
+          <h2><T ta="அடிப்படையிலிருந்து தொழில்துறை நிலை வரை" en="From zero to industry level" /></h2>
+          <div class="chips">{software.map((c) => <a href={link(`/courses/${c.id}/`)}>{c.name}</a>)}</div>
+          <a class="btn small" href={link('/courses/')}><T ta="அனைத்து பாடநெறிகள் →" en="All courses →" /></a>
+        </article>
+      </section>
+
+      <!-- 4 · Certificate -->
+      <section class="iw-s" data-i="4">
+        <div class="stage">
+          <p class="bubble"><T ta="கற்றதை நிரூபியுங்கள்!" en="Prove what you learnt!" /></p>
+          <div class="owl pose-proud"><img src={link('/img/owl.webp')} alt="" width="640" height="576" /><span class="medal" aria-hidden="true">🏅</span></div>
+        </div>
+        <article class="card">
+          <p class="kicker">03 — <T ta="சான்றிதழ்" en="Certificate" /></p>
+          <h2><T ta="இலவசமாகக் கற்கலாம். சான்றிதழ் பெறலாம்." en="Learn free. Get certified." /></h2>
+          <ol class="steps-mini">
+            <li><T ta="வீடியோ பாடங்களைப் பாருங்கள் (இலவசம்)" en="Watch the video lessons (free)" /></li>
+            <li><T ta="Student Portal-இல் Enrol செய்து chapter practice tests எழுதுங்கள்" en="Enrol on the student portal and take the chapter practice tests" /></li>
+            <li><T ta="Final exam-இல் 60% பெற்றுச் சான்றிதழ் பெறுங்கள்" en="Score 60% in the final exam and get your certificate" /></li>
+          </ol>
+          <a class="btn small" href={link('/certification/')}><T ta="சான்றிதழ் பெறுக →" en="Get certified →" /></a>
+        </article>
+      </section>
+
+      <!-- 5 · Weekly CAD Challenge -->
+      <section class="iw-s" data-i="5">
+        <div class="stage">
+          <p class="bubble"><T ta="இந்த வாரத்தின் challenge தயார்!" en="This week's challenge is ready!" /></p>
+          <div class="owl pose-hop"><img src={link('/img/owl.webp')} alt="" width="640" height="576" /></div>
+        </div>
+        <article class="card">
+          <p class="kicker">04 — <T ta="வாராந்திர CAD Challenge" en="Weekly CAD Challenge" /> · <span id="w-week"></span></p>
+          <a class="w-img" id="w-link" href={link('/challenge/')}><img id="w-img" alt="" /></a>
+          <p class="w-title" id="w-title"></p>
+          <a class="btn small" href={link('/challenge/')}><T ta="Challenge-ஐ ஏற்கிறேன் →" en="Take the challenge →" /></a>
+        </article>
+      </section>
+
+      <!-- 6 · Start -->
+      <section class="iw-s" data-i="6">
+        <div class="stage">
+          <p class="bubble"><T ta="தொடங்கலாமா?" en="Shall we begin?" /></p>
+          <div class="owl pose-wave"><img src={link('/img/owl.webp')} alt="" width="640" height="576" /></div>
+        </div>
+        <article class="card center">
+          <p class="kicker">05 — <T ta="தொடங்குங்கள்" en="Start" /></p>
+          <h2 class="motto"><T ta="கற்போம். பயிற்சி செய்வோம். புதுமை படைப்போம். எங்களுடன் வளருங்கள்!" en="Learn. Practice. Innovate. Grow with us!" /></h2>
+          <div class="cta">
+            <a class="btn" href={link('/courses/')}><T ta="இலவச பாடநெறிகள்" en="Browse free courses" /></a>
+            <a class="btn ghost" href={link('/?intro=skip')}><T ta="முதன்மைப் பக்கம்" en="Go to the main page" /></a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script is:inline set:html={BODY_SCRIPT} />
+    <script define:vars={{ items: kural.items, start: kural.start }}>
+      // Today's kural (IST day), and remember that today's welcome was seen.
+      (function () {
+        var DAY = 864e5;
+        var now = Date.now() + 5.5 * 36e5;
+        var i = Math.max(0, Math.floor((now - Date.parse(start + 'T00:00:00Z')) / DAY)) % items.length;
+        var k = items[i];
+        var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        set('k-n', k.n); set('k-l1', k.l1); set('k-l2', k.l2); set('k-pope', k.pope); set('k-meaning', k.meaning);
+        var ch = document.getElementById('k-ch');
+        if (ch) ch.innerHTML = '<span class="l-ta" lang="ta">அதிகாரம் ' + k.ch + ' · ' + k.chTa + '</span><span class="l-en" lang="en">Chapter ' + k.ch + ' · ' + k.chEn + '</span>';
+        try { localStorage.setItem('cct-intro-day', new Date(now).toISOString().slice(0, 10)); } catch (e) {}
+      })();
+    </script>
+    <script>
+      import { loadManifest, weekIndex, drawingFor, src } from '../lib/challenge-client';
+      const box = document.getElementById('iw') as HTMLElement;
+      const slides = [...document.querySelectorAll<HTMLElement>('.iw-s')];
+      const num = document.getElementById('iw-n') as HTMLElement;
+      let current = 0;
+      const go = (i: number) => slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView({ behavior: 'smooth' });
+
+      // Which slide is on screen: update the counter and start that slide's owl animation.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            const el = e.target as HTMLElement;
+            current = slides.indexOf(el);
+            num.textContent = String(current + 1).padStart(2, '0');
+            slides.forEach((s) => s.classList.toggle('on', s === el));
+            if (el.dataset.i === '5') markChallengeSeen();
+          }
+        },
+        { root: box, threshold: 0.55 },
+      );
+      slides.forEach((s) => io.observe(s));
+      slides[0].classList.add('on');
+
+      document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => go(current + Number(b.dataset.go))));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(current - 1); }
+      });
+
+      // Weekly CAD Challenge slide: this week's drawing (same list as the popup and /challenge/).
+      let week = -1;
+      loadManifest().then((m) => {
+        if (!m.items.length) return;
+        week = weekIndex(m.start);
+        const d = drawingFor(m, week);
+        const img = document.getElementById('w-img') as HTMLImageElement;
+        img.src = src(d);
+        img.alt = d.title;
+        (document.getElementById('w-title') as HTMLElement).textContent = d.title;
+        (document.getElementById('w-week') as HTMLElement).innerHTML =
+          `<span class="l-ta" lang="ta">வாரம் ${week + 1}</span><span class="l-en" lang="en">Week ${week + 1}</span>`;
+      }).catch(() => {});
+      // Seen here, so the home page does not pop it up again this week.
+      function markChallengeSeen() { if (week >= 0) try { localStorage.setItem('cct-wcc-seen', String(week)); } catch {} }
+    </script>
+
+    <style>
+      html, body.iw { height: 100%; }
+      body.iw { margin: 0; overflow: hidden; background: radial-gradient(circle at 50% 18%, #fff 0, var(--bg) 55%, #fde3d6 100%); }
+      .iw-top { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); }
+      .iw-logo { display: flex; align-items: center; gap: 8px; color: var(--brand); margin-right: auto; }
+      .iw-logo span { font-family: var(--font-brand); font-size: 1.1rem; white-space: nowrap; }
+      .iw-logo:hover { text-decoration: none; }
+      .iw-skip { background: var(--brand); color: #fff; font-weight: 700; font-size: .85rem; padding: 7px 14px; border-radius: 999px; white-space: nowrap; }
+      .iw-skip:hover { text-decoration: none; background: var(--brand-deep); }
+      @media (max-width: 480px) { .iw-top { gap: 8px; padding-left: 12px; padding-right: 12px; } .iw-logo span { display: none; } .iw-skip { font-size: .8rem; padding: 7px 12px; } }
+      .iw .lang-btn { margin-left: 0; padding: 5px 11px; }
+      .iw-count { position: fixed; z-index: 5; right: 16px; top: 64px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px; box-shadow: var(--shadow); font-size: .8rem; color: var(--muted); }
+      .iw-count b { color: var(--brand); }
+      .iw-count button { border: 0; background: var(--brand-soft); color: var(--brand-deep); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: .7rem; }
+
+      .iw-scroll { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+      .iw-s { min-height: 100%; scroll-snap-align: start; display: grid; grid-template-rows: auto 1fr; align-items: end; justify-items: center; gap: 8px; padding: 104px 16px 24px; box-sizing: border-box; }
+      @supports (height: 100dvh) { .iw-s { min-height: 100dvh; } }
+
+      /* Owl stage: speech bubble + the animated logo owl */
+      .stage { position: relative; display: grid; justify-items: center; align-self: center; }
+      .bubble { position: relative; margin: 0 0 6px; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 8px 14px; font-weight: 700; font-size: .95rem; box-shadow: var(--shadow); max-width: 260px; text-align: center; opacity: 0; transform: translateY(8px) scale(.9); }
+      .bubble::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: #fff; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); transform: translateX(-50%) rotate(45deg); }
+      .owl { position: relative; width: min(46vw, 210px); filter: drop-shadow(0 14px 18px rgba(200, 67, 26, .18)); opacity: 0; transform: scale(.6) translateY(30px); }
+      .owl::before { content: ''; position: absolute; inset: -14% -14% 4%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .95) 0, rgba(253, 227, 214, .6) 50%, transparent 70%); z-index: -1; animation: glow 3.2s ease-in-out infinite; }
+      .owl::after { content: ''; position: absolute; left: 22%; right: 22%; bottom: -10px; height: 12px; border-radius: 50%; background: rgba(200, 67, 26, .18); animation: shadow 3.2s ease-in-out infinite; }
+      .owl img { width: 100%; height: auto; display: block; transform-origin: 50% 90%; animation: float 3.2s ease-in-out infinite; }
+      .medal { position: absolute; right: -6%; top: 6%; font-size: 2.2rem; animation: float 2.4s ease-in-out infinite reverse; }
+
+      /* Entrance when the slide comes into view */
+      .on .owl { animation: pop .7s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+      .on .bubble { animation: bubble .45s .45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+      .on .card { animation: rise .6s .2s ease-out both; }
+
+      /* Poses: different motion per slide, like a character */
+      .pose-bow.owl img { animation: float 3.2s ease-in-out infinite, bow 4s 1s ease-in-out infinite; }
+      .pose-wave.owl img { animation: float 3.2s ease-in-out infinite, wave 1.6s ease-in-out infinite; }
+      .pose-tilt.owl img { animation: float 3.2s ease-in-out infinite, tilt 3.6s ease-in-out infinite; }
+      .pose-hop.owl img { animation: hop 1.4s ease-in-out infinite; }
+      .pose-proud.owl img { animation: float 3.2s ease-in-out infinite, proud 2.8s ease-in-out infinite; }
+
+      @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
+      @keyframes bow { 0%, 60%, 100% { rotate: 0deg; } 70%, 80% { rotate: 7deg; } }
+      @keyframes wave { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+      @keyframes tilt { 0%, 100% { rotate: 0deg; } 30% { rotate: -8deg; } 60% { rotate: 4deg; } }
+      @keyframes hop { 0%, 100% { translate: 0 0; scale: 1 1; } 15% { scale: 1.06 .92; } 45% { translate: 0 -26px; scale: .96 1.05; } 75% { translate: 0 0; scale: 1.04 .95; } }
+      @keyframes proud { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+      @keyframes glow { 0%, 100% { opacity: .75; scale: .96; } 50% { opacity: 1; scale: 1.04; } }
+      @keyframes shadow { 0%, 100% { scale: 1; opacity: .9; } 50% { scale: .8; opacity: .5; } }
+      @keyframes pop { to { opacity: 1; transform: none; } }
+      @keyframes bubble { to { opacity: 1; transform: none; } }
+      @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+
+      /* Cards */
+      .card { width: 100%; max-width: 560px; background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 10px 40px rgba(200, 67, 26, .14); border: 1px solid var(--border); box-sizing: border-box; }
+      .card.center { text-align: center; }
+      .card h2 { font-family: var(--font-brand); font-weight: 400; color: var(--brand-deep); margin: 4px 0 10px; font-size: clamp(1.3rem, 5vw, 1.7rem); line-height: 1.25; }
+      .card h2 .l-ta { font-family: 'Noto Sans Tamil', var(--font); font-weight: 700; }
+      .card p { margin: 0 0 10px; }
+      .kicker { font-size: .78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brand); }
+      .chapter { font-weight: 700; color: var(--muted); font-size: .92rem; }
+      .kural { margin: 6px 0 14px; padding: 14px 16px; border-left: 5px solid var(--brand); background: var(--bg); border-radius: 12px; font-family: 'Noto Sans Tamil', var(--font); font-weight: 700; font-size: clamp(1.05rem, 4.4vw, 1.3rem); line-height: 1.7; color: var(--text); }
+      .label { font-size: .78rem; font-weight: 800; color: var(--green); text-transform: uppercase; letter-spacing: 1px; }
+      .pope { font-style: italic; font-weight: 600; color: var(--text); }
+      .meaning { color: var(--muted); font-size: .95rem; }
+      .note { font-size: .8rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 10px; margin: 0 !important; }
+      .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+      .nums b { display: block; font-family: var(--font-brand); font-weight: 400; font-size: 1.4rem; color: var(--brand); }
+      .nums span { font-size: .75rem; color: var(--muted); font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+      .chips a { background: var(--brand-soft); color: var(--brand-deep); font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 999px; }
+      .steps-mini { padding-left: 20px; margin: 0 0 14px; line-height: 1.6; }
+      .w-img { display: block; background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 6px 0 8px; }
+      .w-img img { width: 100%; aspect-ratio: 16 / 10; object-fit: contain; display: block; }
+      .w-title { font-weight: 700; }
+      .motto .l-en { font-family: var(--font-brand); }
+      .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+
+      /* Wider screens: owl on the left, card on the right */
+      @media (min-width: 860px) {
+        .iw-s { grid-template-rows: none; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1100px; margin: 0 auto; padding-top: 90px; }
+        .owl { width: 300px; }
+        .bubble { font-size: 1.05rem; max-width: 320px; }
+        .card { padding: 28px; }
+      }
+      @media (max-height: 700px) and (max-width: 859px) { .owl { width: min(34vw, 150px); } .iw-s { padding-top: 96px; } }
+      @media (prefers-reduced-motion: reduce) {
+        .owl, .bubble, .card { opacity: 1 !important; transform: none !important; animation: none !important; }
+        .owl img, .owl::before, .owl::after, .medal { animation: none !important; }
+      }
+    </style>
+  </body>
+</html>

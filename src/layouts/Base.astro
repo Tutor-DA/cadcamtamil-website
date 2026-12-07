@@ -20,8 +20,13 @@ interface Props {
   type?: string;
   jsonLd?: object | object[];
   noindex?: boolean;
+  /** Home page only: open the daily welcome tour (/welcome/) once a day. */
+  intro?: boolean;
 }
-const { title, titleTa = title, description, descriptionTa, image = '/img/og.png', type = 'website', jsonLd, noindex = false } = Astro.props;
+const { title, titleTa = title, description, descriptionTa, image = '/img/og.png', type = 'website', jsonLd, noindex = false, intro = false } = Astro.props;
+// Once a day (IST) the home page opens the welcome tour first, like tutorda.org. Not for bots, not when
+// coming from another page of this site, not with ?intro=skip. ?intro=show replays it.
+const INTRO_SCRIPT = `(function(){try{var q=location.search,ls=localStorage,d=new Date(Date.now()+198e5).toISOString().slice(0,10),w=${JSON.stringify(link('/welcome/'))};if(/[?&]intro=show/.test(q)){location.replace(w);return;}if(/[?&]intro=skip/.test(q)){ls.setItem('cct-intro-day',d);return;}if(ls.getItem('cct-intro-day')===d)return;if(/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent))return;if(document.referrer&&new URL(document.referrer).host===location.host)return;location.replace(w);}catch(e){}})();`;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline} | CAD courses in Tamil`;
 const fullTitleTa = titleTa ? `${titleTa} | ${SITE.name}` : `${SITE.name}: ${SITE.taglineTa} | தமிழில் CAD பாடநெறிகள்`;
 // Meta description in the default language (Tamil) when the page gives one.
@@ -58,6 +63,7 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {intro && <script is:inline set:html={INTRO_SCRIPT} />}
     <script is:inline set:html={HEAD_SCRIPT} />
     <title data-t={tx({ text: [fullTitleTa, fullTitle] })}>{fullTitleTa}</title>
     <meta name="description" content={metaDesc} />
