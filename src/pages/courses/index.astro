@@ -1,28 +1,150 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CourseCard from '../../components/CourseCard.astro';
 import T from '../../components/T.astro';
 import { courses } from '../../lib/data.mjs';
+import { link } from '../../lib/url.mjs';
 const order = (a, b) => Number(b.software) - Number(a.software) || b.videoCount - a.videoCount;
 const ta = courses.filter((c) => c.lang === 'ta').sort(order);
 const en = courses.filter((c) => c.lang === 'en').sort(order);
+const groups = [
+  { lang: 'ta', id: 'tamil', list: ta, h: ['தமிழ் வழி', 'Tamil'], tab: ['தமிழ்', 'Tamil'] },
+  { lang: 'en', id: 'english', list: en, h: ['ஆங்கில வழி', 'English'], tab: ['ஆங்கிலம்', 'English'] },
+];
+// Two letters for each folder tab (PC, SO, AU …).
+const mono = (en) => { const w = en.replace(/[^A-Za-z0-9& ]/g, ' ').split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : en.slice(0, 2)).toUpperCase(); };
+// Folder colours: [folder, text], taken in turn.
+const COL = [['#f05a28', '#fff'], ['#2a1a12', '#f7864f'], ['#ffe9c7', '#a65b00'], ['#c8431a', '#fff'], ['#fde3d6', '#c8431a'], ['#5a3a2a', '#ffd9c4'], ['#f7864f', '#2a1a12'], ['#e0a100', '#2a1a12']];
+const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
 ---
 <Base title="All courses" titleTa="அனைத்து பாடநெறிகள்" description="Free CAD, CAM and CAE video courses in Tamil and English, with certificates." descriptionTa="தமிழிலும் ஆங்கிலத்திலும் இலவச CAD, CAM, CAE வீடியோ பாடநெறிகள், சான்றிதழுடன்.">
-  <section class="course-hero">
-    <div class="wrap">
-      <h1><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></h1>
-      <p><T ta="இலவச வீடியோ பாடநெறிகள். நீங்கள் தயாரானதும் சான்றிதழ்." en="Free video courses. Certificates when you are ready." /></p>
-    </div>
-  </section>
-  <section class="block">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 class="section" id="tamil"><T ta="தமிழ் வழி" en="Tamil" /></h2>
-        <div class="tabs"><a class="on" href="#tamil"><T ta="தமிழ்" en="Tamil" /></a><a href="#english"><T ta="ஆங்கிலம்" en="English" /></a></div>
+  <div class="cf">
+    <section class="cf-hero">
+      <div class="wrap">
+        <div>
+          <h1><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></h1>
+          <p><T ta="இலவச வீடியோ பாடநெறிகள். நீங்கள் தயாரானதும் சான்றிதழ்." en="Free video courses. Certificates when you are ready." /></p>
+        </div>
+        <div class="cf-tabs">
+          <img class="cf-owl" src={link('/img/owl.webp')} alt="" width="64" height="64" aria-hidden="true" />
+          {groups.map((g, i) => <a href={`#${g.id}`} data-g={g.id} class={i ? '' : 'on'}><T ta={g.tab[0]} en={g.tab[1]} /><span class="k">{g.list.length}</span></a>)}
+        </div>
       </div>
-      <div class="grid">{ta.map((c) => <CourseCard course={c} />)}</div>
-      <h2 class="section" id="english" style="margin-top:48px"><T ta="ஆங்கில வழி" en="English" /></h2>
-      <div class="grid">{en.map((c) => <CourseCard course={c} />)}</div>
+    </section>
+    <div class="cf-body">
+      {groups.map((g) => (
+        <section class="wrap cf-group" id={g.id} data-group={g.id}>
+          <h2 class="section"><T ta={g.h[0]} en={g.h[1]} /></h2>
+          <div class="cf-grid">
+            {g.list.map((c, i) => {
+              const [bg, fg] = COL[i % COL.length];
+              const pl = c.playlists.length;
+              return (
+                <a class:list={['cf-fold', { dark: DARK.has(bg) }]} href={link(`/courses/${c.id}/`)} style={`--k:${i};--ib:${bg};--if:${fg}`}>
+                  <span class="cf-back"></span>
+                  <span class="cf-tab">{mono(c.name)}<span class="n">{c.videoCount}</span></span>
+                  <span class="cf-paper">{c.thumb && <img src={c.thumb} alt="" loading="lazy" width="320" height="180" />}</span>
+                  <div class="cf-front">
+                    {c.certificate && <span class="cf-cert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 4.8 5.3.8-3.8 3.7.9 5.3L12 14l-4.8 2.6.9-5.3L4.3 7.6l5.3-.8z" /></svg><T ta="சான்றிதழ்" en="Certificate" /></span>}
+                    <h3><T ta={c.nameTa} en={c.name} /></h3>
+                    <p class="sub"><T ta={c.subtitleTa} en={c.subtitle} /></p>
+                    <div class="meta">
+                      <span><T ta={`${c.videoCount} வீடியோக்கள்`} en={`${c.videoCount} videos`} /></span>
+                      <span>·</span>
+                      <span>{pl} {pl === 1 ? 'playlist' : 'playlists'}</span>
+                      <span class="pill"><T ta={c.langLabelTa} en={c.langLabel} /></span>
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      ))}
     </div>
-  </section>
+  </div>
+  <script>
+    // Tabs show one language at a time. Without script both lists show and the tabs jump to them.
+    const root = document.querySelector('.cf') as HTMLElement;
+    const tabs = root.querySelectorAll<HTMLAnchorElement>('.cf-tabs a');
+    const show = (id: string) => {
+      tabs.forEach((a) => { const on = a.dataset.g === id; a.classList.toggle('on', on); a.setAttribute('aria-selected', String(on)); });
+      root.querySelectorAll<HTMLElement>('[data-group]').forEach((s) => { s.hidden = s.dataset.group !== id; });
+      // The owl hops over to sit on the chosen tab.
+      const on = root.querySelector<HTMLElement>('.cf-tabs a.on');
+      const owl = root.querySelector<HTMLElement>('.cf-owl');
+      if (on && owl) {
+        const x = on.offsetLeft + on.offsetWidth / 2;
+        if (owl.style.getPropertyValue('--x') && owl.style.getPropertyValue('--x') !== `${x}px`) {
+          owl.classList.remove('hop'); void owl.offsetWidth; owl.classList.add('hop');
+          owl.classList.toggle('flip', x < parseFloat(owl.style.getPropertyValue('--x')));
+        }
+        owl.style.setProperty('--x', `${x}px`);
+      }
+    };
+    root.classList.add('js');
+    tabs.forEach((a) => {
+      a.setAttribute('role', 'tab');
+      a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.g!); history.replaceState(null, '', `#${a.dataset.g}`); });
+    });
+    show(location.hash === '#english' ? 'english' : 'tamil');
+    addEventListener('resize', () => show(root.querySelector<HTMLElement>('.cf-tabs a.on')?.dataset.g ?? 'tamil'));
+  </script>
 </Base>
+
+<style>
+  .cf { --brown: #2a1a12; --line: #f0dccf; }
+  /* Header */
+  .cf-hero { background: var(--brown); color: #fff; }
+  .cf-hero .wrap { display: flex; flex-wrap: wrap; gap: 16px 30px; align-items: end; justify-content: space-between; padding-top: 50px; padding-bottom: 44px; }
+  .cf-hero h1 { font-family: var(--font-brand); font-weight: 400; font-size: clamp(2.3rem, 1.4rem + 3.4vw, 3.8rem); margin: 0 0 8px; line-height: 1.1; }
+  .cf-hero h1 :global(.l-ta) { font-family: 'Noto Sans Tamil', var(--font); font-weight: 800; }
+  .cf-hero p { margin: 0; color: #e7d6cc; font-size: 1.12rem; }
+  .cf-tabs { position: relative; display: inline-flex; background: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 4px; gap: 2px; margin-top: 64px; }
+  .cf-tabs a { position: relative; z-index: 1; color: #e7d6cc; font-weight: 700; padding: 9px 18px; border-radius: 999px; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; transition: background 0.2s, color 0.2s; }
+  .cf-tabs a:hover { text-decoration: none; color: #fff; }
+  .cf-tabs .k { font-size: 0.72rem; background: rgba(255, 255, 255, 0.12); color: #f3c3ac; padding: 1px 8px; border-radius: 999px; }
+  .cf-tabs a.on { background: var(--brand); color: #fff; }
+  .cf-tabs a.on .k { background: rgba(255, 255, 255, 0.25); color: #fff; }
+  /* Owl perched on the active tab: bobs while waiting, hops when the tab changes */
+  .cf-owl { position: absolute; left: var(--x, 25%); bottom: calc(100% - 8px); width: 64px; height: auto; margin-left: -32px; pointer-events: none; transition: left 0.6s cubic-bezier(0.45, 0, 0.3, 1); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
+  .cf-owl { animation: cf-bob 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+  .cf-owl.hop { animation: cf-hop 0.6s cubic-bezier(0.3, 0, 0.3, 1), cf-bob 3.2s ease-in-out 0.6s infinite; }
+  .cf-owl.flip { scale: -1 1; }
+  @keyframes cf-bob { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(-4deg); } 60% { transform: translateY(0) rotate(3deg); } }
+  @keyframes cf-hop { 0% { transform: translateY(0) scaleY(0.9); } 45% { transform: translateY(-34px) rotate(-8deg); } 85% { transform: translateY(0) scaleY(0.88); } 100% { transform: translateY(0); } }
+
+  /* Folders */
+  .cf-body { padding: 40px 0 80px; background-image: radial-gradient(rgba(200, 67, 26, 0.12) 1px, transparent 1px); background-size: 18px 18px; }
+  .cf-group + .cf-group { margin-top: 56px; }
+  .cf.js .cf-group + .cf-group { margin-top: 0; }
+  .cf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 40px 22px; padding-top: 30px; }
+  .cf-fold { position: relative; display: block; color: var(--if); animation: cf-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--k) * 45ms); }
+  .cf-fold:hover { text-decoration: none; }
+  @keyframes cf-rise { from { opacity: 0; transform: translateY(16px); } }
+  .cf-back { position: absolute; left: 0; right: 0; top: 0; height: 60%; background: var(--ib); filter: brightness(0.82); border-radius: 0 18px 0 0; }
+  .cf-tab { position: absolute; left: 0; top: -26px; height: 30px; padding: 0 16px 0 12px; border-radius: 12px 14px 0 0; background: var(--ib); color: var(--if); display: flex; align-items: center; gap: 8px; font: 400 0.78rem var(--font-brand); z-index: 3; }
+  .cf-tab .n { font: 700 0.72rem var(--font); opacity: 0.85; }
+  /* Open folder: the course picture sits inside, in full */
+  .cf-paper { position: relative; z-index: 1; display: block; margin: 0 14px -40px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #fff; padding: 5px; box-shadow: 0 6px 16px rgba(42, 26, 18, 0.2); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .cf-paper img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+  .cf-front { position: relative; z-index: 2; background: var(--ib); color: var(--if); border-radius: 18px; padding: 52px 18px 16px; min-height: 190px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 14px 30px rgba(42, 26, 18, 0.14); transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); transform-origin: bottom; }
+  .cf-fold:hover .cf-paper, .cf-fold:focus-visible .cf-paper { transform: translateY(-10px) rotate(-1.5deg); }
+  .cf-fold:hover .cf-front, .cf-fold:focus-visible .cf-front { transform: perspective(900px) rotateX(10deg); }
+  .cf-fold:focus-visible { outline: 3px solid var(--brand); outline-offset: 6px; border-radius: 18px; }
+  .cf-front h3 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+  .cf-front .sub { margin: 0; font-size: 0.88rem; line-height: 1.45; opacity: 0.82; }
+  .cf-front .meta { margin-top: auto; display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; font-size: 0.84rem; font-weight: 600; opacity: 0.9; }
+  .cf-front .pill { background: rgba(255, 255, 255, 0.55); color: inherit; }
+  .cf-fold.dark .pill { background: rgba(255, 255, 255, 0.14); }
+  .cf-cert { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; background: #fff; color: var(--brand-deep); font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+  .cf-cert svg { width: 12px; height: 12px; fill: var(--brand); }
+
+  @media (max-width: 600px) {
+    .cf-hero .wrap { padding-top: 36px; padding-bottom: 32px; }
+    .cf-body { padding-top: 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cf-fold { animation: none; }
+    .cf-paper, .cf-front, .cf-owl { transition: none; animation: none; }
+  }
+</style>
