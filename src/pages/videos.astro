@@ -2,64 +2,100 @@
 import Base from '../layouts/Base.astro';
 import T from '../components/T.astro';
 import { tx } from '../lib/i18n.mjs';
-import { courses, totals } from '../lib/data.mjs';
-const names = [...new Map(courses.map((c) => [c.key, [c.nameTa, c.name]])).entries()];
+import { videos, videoHome, totals } from '../lib/data.mjs';
 const n = totals.videos.toLocaleString('en-IN');
-const opt = (ta, en) => ({ 'data-t': tx({ text: [ta, en] }) });
+// Courses for the side list: one entry per course key (Tamil + English together), most videos first.
+const byKey = new Map();
+for (const v of Object.values(videos)) {
+  const c = videoHome(v.id)?.course;
+  if (!c) continue;
+  if (!byKey.has(c.key)) byKey.set(c.key, { k: c.key, ta: c.nameTa, en: c.name, n: 0 });
+  byKey.get(c.key).n++;
+}
+const list = [...byKey.values()].sort((a, b) => b.n - a.n);
+// Two letters for each course badge (PC, AU, SO …).
+const mono = (en) => { const w = en.replace(/[^A-Za-z0-9& ]/g, ' ').split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : en.slice(0, 2)).toUpperCase(); };
+const PAL = [['#fde3d6', '#c8431a', '#f05a28'], ['#2a1a12', '#f7864f', '#2a1a12'], ['#ffe9c7', '#a65b00', '#e0a100']];
+const courseStyle = Object.fromEntries(list.map((c, j) => [c.k, { mono: mono(c.en), pal: PAL[(j + 1) % 3] }]));
+// Newest thumbnails for the moving wall in the header.
+const newest = Object.values(videos).sort((a, b) => b.published.localeCompare(a.published)).slice(0, 32).map((v) => v.id);
+const cols = [0, 1, 2, 3].map((c) => newest.slice(c * 8, c * 8 + 8));
+const thumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const langs = [['', 'அனைத்து மொழிகள்', 'All languages'], ['ta', 'தமிழ்', 'Tamil'], ['en', 'ஆங்கிலம்', 'English']];
 ---
 <Base title="Video library" titleTa="வீடியோ நூலகம்" description={`Search all ${totals.videos} free CAD, CAM and CAE video lessons from Cad Cam Tamil.`} descriptionTa={`Cad Cam Tamil-இன் ${totals.videos} இலவச CAD, CAM, CAE வீடியோ பாடங்களில் தேடுங்கள்.`}>
-  <section class="course-hero">
-    <div class="wrap">
-      <h1><T ta="வீடியோ நூலகம்" en="Video library" /></h1>
-      <p><T ta={`தமிழிலும் ஆங்கிலத்திலும் ${n} இலவச பாடங்களில் தேடுங்கள்.`} en={`Search ${n} free lessons in Tamil and English.`} /></p>
-    </div>
-  </section>
-  <section class="block">
-    <div class="wrap">
-      <div class="searchbar" role="search">
-        <input id="q" type="search" placeholder="தேடுக: எ.கா. sheet metal, flatness, extrude…" aria-label="வீடியோக்களைத் தேடுக"
-          data-t={tx({ placeholder: ['தேடுக: எ.கா. sheet metal, flatness, extrude…', 'Search: e.g. sheet metal, flatness, extrude…'], 'aria-label': ['வீடியோக்களைத் தேடுக', 'Search videos'] })} />
-        <select id="lang" aria-label="மொழி" data-t={tx({ 'aria-label': ['மொழி', 'Language'] })}>
-          <option value="" {...opt('அனைத்து மொழிகள்', 'All languages')}>அனைத்து மொழிகள்</option>
-          <option value="ta" {...opt('தமிழ்', 'Tamil')}>தமிழ்</option>
-          <option value="en" {...opt('ஆங்கிலம்', 'English')}>ஆங்கிலம்</option>
-        </select>
-        <select id="course" aria-label="பாடநெறி" data-t={tx({ 'aria-label': ['பாடநெறி', 'Course'] })}>
-          <option value="" {...opt('அனைத்து பாடநெறிகள்', 'All courses')}>அனைத்து பாடநெறிகள்</option>
-          {names.map(([k, [ta, en]]) => <option value={k} {...opt(ta, en)}>{ta}</option>)}
-        </select>
+  <div class="vl" data-courses={JSON.stringify(courseStyle)}>
+    <section class="vl-hero">
+      <div class="vl-wall" aria-hidden="true">
+        {cols.map((ids) => <div class="vl-col">{[...ids, ...ids].map((id) => <img src={thumb(id)} alt="" width="320" height="180" decoding="async" />)}</div>)}
       </div>
-      <p id="count" style="color:var(--muted)"><T ta="ஏற்றுகிறது…" en="Loading…" /></p>
-      <div class="grid videos" id="results"></div>
-      <p style="text-align:center;margin-top:24px"><button class="btn ghost" id="more" hidden><T ta="மேலும் காட்டு" en="Show more" /></button></p>
+      <div class="wrap">
+        <div>
+          <h1><T ta="வீடியோ நூலகம்" en="Video library" /></h1>
+          <p><T ta={`தமிழிலும் ஆங்கிலத்திலும் ${n} இலவச பாடங்களில் தேடுங்கள்.`} en={`Search ${n} free lessons in Tamil and English.`} /></p>
+          <label class="vl-search" role="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+            <input id="q" type="search" autocomplete="off" placeholder="தேடுக: எ.கா. sheet metal, flatness, extrude…" aria-label="வீடியோக்களைத் தேடுக"
+              data-t={tx({ placeholder: ['தேடுக: எ.கா. sheet metal, flatness, extrude…', 'Search: e.g. sheet metal, flatness, extrude…'], 'aria-label': ['வீடியோக்களைத் தேடுக', 'Search videos'] })} />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap vl-lay">
+      <aside class="vl-side">
+        <details class="vl-dd" id="dd-lang">
+          <summary><span class="lab"><T ta="மொழி" en="Language" /></span><span class="cur" data-cur><T ta="அனைத்து மொழிகள்" en="All languages" /></span></summary>
+          <div class="vl-opts" role="group">
+            {langs.map(([v, ta, en]) => <button type="button" data-lang-f={v} class={v ? '' : 'on'}><span class="mono">{v ? v.toUpperCase() : '★'}</span><span class="nm"><T ta={ta} en={en} /></span></button>)}
+          </div>
+        </details>
+        <details class="vl-dd" id="dd-course">
+          <summary><span class="lab"><T ta="பாடநெறி" en="Course" /></span><span class="cur" data-cur><span class="mono">★</span><span class="nm"><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></span><span class="n">{totals.videos}</span></span></summary>
+          <div class="vl-opts" role="group">
+            <button type="button" data-course="" class="on"><span class="mono">★</span><span class="nm"><T ta="அனைத்து பாடநெறிகள்" en="All courses" /></span><span class="n">{totals.videos}</span></button>
+            {list.map((c) => <button type="button" data-course={c.k}><span class="mono">{courseStyle[c.k].mono}</span><span class="nm"><T ta={c.ta} en={c.en} /></span><span class="n">{c.n}</span></button>)}
+          </div>
+        </details>
+      </aside>
+      <div class="vl-main">
+        <div class="vl-head"><h2 id="ttl"></h2><p class="vl-count" id="count"><T ta="ஏற்றுகிறது…" en="Loading…" /></p></div>
+        <div class="vl-grid" id="results"></div>
+        <p class="vl-more"><button class="btn ghost" id="more" hidden><T ta="மேலும் காட்டு" en="Show more" /></button></p>
+      </div>
     </div>
-  </section>
+  </div>
   <script>
     // Row: [id, title, date, lang, courseId, courseName, courseNameTa]
     type Row = [string, string, string, string, string, string, string];
-    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const $ = (id: string) => document.getElementById(id) as HTMLElement;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     // Both languages in the markup; CSS shows the visitor's choice (see src/lib/i18n.mjs).
     const t = (ta: string, en: string) => `<span class="l-ta" lang="ta">${ta}</span><span class="l-en" lang="en">${en}</span>`;
     const date = (iso: string, loc: string) => new Date(iso).toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' });
-    const params = new URLSearchParams(location.search);
-    $('q').value = params.get('q') ?? '';
+    const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>';
+    const root = document.querySelector('.vl') as HTMLElement;
+    const style: Record<string, { mono: string; pal: string[] }> = JSON.parse(root.dataset.courses!);
+    const q = $('q') as HTMLInputElement;
+    q.value = new URLSearchParams(location.search).get('q') ?? '';
+    const key = (r: Row) => r[4].replace(/^en-/, '');
+    const F = { lang: '', course: '' };
     let rows: Row[] = [];
     let shown = 0;
     let hits: Row[] = [];
     const PAGE = 24;
     const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
-    function card(r: Row) {
-      const lang = r[3] === 'en' ? t('ஆங்கிலம்', 'English') : t('தமிழ்', 'Tamil');
-      const course = r[5] ? `<span>${t(esc(r[6] || r[5]), esc(r[5]))}</span>` : '';
-      return `<a class="card video-card" href="${BASE}/watch/${r[0]}/"><div class="thumb"><img src="https://i.ytimg.com/vi/${r[0]}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"></div><div class="body"><h3>${esc(r[1])}</h3><div class="meta"><span>${t(date(r[2], 'ta-IN'), date(r[2], 'en-IN'))}</span><span class="pill">${lang}</span>${course}</div></div></a>`;
+    function card(r: Row, i: number) {
+      const s = style[key(r)];
+      const pal = s ? s.pal : ['#fde3d6', '#c8431a', '#f05a28'];
+      const name = r[5] ? t(esc(r[6] || r[5]), esc(r[5])) : '';
+      const course = s && name ? `<div class="vc-course"><span class="mb">${s.mono}</span>${name}</div>` : '';
+      return `<a class="vc" href="${BASE}/watch/${r[0]}/" style="--k:${i};--cb:${pal[0]};--cf:${pal[1]};--cc:${pal[2]}"><div class="th"><img src="https://i.ytimg.com/vi/${r[0]}/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="play"><span>${play}</span></span><span class="lg">${r[3] === 'en' ? 'EN' : 'த'}</span></div>${course}<h3>${esc(r[1])}</h3><div class="vc-meta"><span>${t(date(r[2], 'ta-IN'), date(r[2], 'en-IN'))}</span>·<span>${r[3] === 'en' ? t('ஆங்கிலம்', 'English') : t('தமிழ்', 'Tamil')}</span></div></a>`;
     }
     function render(reset = true) {
       if (reset) {
-        const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-        const lang = $('lang').value;
-        const course = $('course').value;
-        hits = rows.filter((r) => (!lang || r[3] === lang) && (!course || r[4].replace(/^en-/, '') === course) && words.every((w) => r[1].toLowerCase().includes(w)));
+        const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+        hits = rows.filter((r) => (!F.lang || r[3] === F.lang) && (!F.course || key(r) === F.course) && words.every((w) => r[1].toLowerCase().includes(w)));
         shown = 0;
         $('results').innerHTML = '';
       }
@@ -67,14 +103,133 @@ const opt = (ta, en) => ({ 'data-t': tx({ text: [ta, en] }) });
       $('results').insertAdjacentHTML('beforeend', next.map(card).join(''));
       shown += next.length;
       const n = hits.length.toLocaleString('en-IN');
-      $('count').innerHTML = t(`${n} வீடியோக்கள்`, `${n} videos`);
-      ($('more') as unknown as HTMLButtonElement).hidden = shown >= hits.length;
+      $('count').innerHTML = t(`<b>${n}</b> வீடியோக்கள்`, `<b>${n}</b> videos`);
+      const btn = document.querySelector(`#dd-course [data-course="${F.course}"] .nm`);
+      $('ttl').innerHTML = F.course && btn ? btn.innerHTML : '';
+      ($('more') as HTMLButtonElement).hidden = shown >= hits.length;
     }
+    const mark = (sel: string, attr: string, v: string) => document.querySelectorAll<HTMLElement>(sel).forEach((b) => {
+      const on = b.getAttribute(attr) === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    // Picking an option shows it in the closed dropdown and closes it.
+    const pick = (b: HTMLElement, withBadge: boolean) => {
+      const dd = b.closest('details')!;
+      (dd.querySelector('[data-cur]') as HTMLElement).innerHTML = withBadge ? b.innerHTML : b.querySelector('.nm')!.innerHTML;
+      dd.open = false;
+    };
+    document.querySelectorAll<HTMLElement>('[data-course]').forEach((b) => b.addEventListener('click', () => {
+      F.course = b.dataset.course!; mark('[data-course]', 'data-course', F.course); pick(b, true); render();
+    }));
+    document.querySelectorAll<HTMLElement>('[data-lang-f]').forEach((b) => b.addEventListener('click', () => {
+      F.lang = b.dataset.langF!; mark('[data-lang-f]', 'data-lang-f', F.lang); pick(b, false); render();
+    }));
+    // One dropdown open at a time; a click elsewhere or Escape closes them.
+    const dds = document.querySelectorAll<HTMLDetailsElement>('.vl-dd');
+    dds.forEach((d) => d.addEventListener('toggle', () => { if (d.open) dds.forEach((o) => { if (o !== d) o.open = false; }); }));
+    document.addEventListener('click', (e) => dds.forEach((d) => { if (!d.contains(e.target as Node)) d.open = false; }));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') dds.forEach((d) => { if (d.open) { d.open = false; d.querySelector('summary')!.focus(); } }); });
+    mark('[data-course]', 'data-course', ''); mark('[data-lang-f]', 'data-lang-f', '');
     fetch(`${BASE}/data/videos.json`).then((r) => r.json()).then((d) => { rows = d; render(); });
     let timer: number | undefined;
-    $('q').addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(render, 150); });
-    $('lang').addEventListener('change', () => render());
-    $('course').addEventListener('change', () => render());
+    q.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(render, 150); });
     $('more').addEventListener('click', () => render(false));
   </script>
 </Base>
+
+<style>
+  .vl { --brown: #2a1a12; --line: #f0dccf; }
+  .vl button { font: inherit; }
+
+  /* Header: title and search beside a tilted 3D wall of the newest videos */
+  .vl-hero { background: var(--brown); color: #fff; overflow: hidden; position: relative; }
+  .vl-hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding-top: 52px; padding-bottom: 52px; position: relative; z-index: 1; }
+  .vl-hero h1 { font-family: var(--font-brand); font-weight: 400; font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); margin: 0 0 8px; line-height: 1.1; }
+  .vl-hero h1 :global(.l-ta) { font-family: 'Noto Sans Tamil', var(--font); font-weight: 800; }
+  .vl-hero p { margin: 0 0 24px; color: #e7d6cc; font-size: 1.1rem; }
+  .vl-wall { position: absolute; right: -4%; top: 50%; width: 56%; height: 190%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; transform: translateY(-50%) perspective(1100px) rotateY(-28deg) rotateX(12deg) rotateZ(4deg); pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+  .vl-col { display: flex; flex-direction: column; gap: 12px; animation: vl-up 46s linear infinite; }
+  .vl-col:nth-child(even) { animation-direction: reverse; margin-top: -80px; }
+  .vl-col img { border-radius: 10px; aspect-ratio: 16 / 9; object-fit: cover; width: 100%; height: auto; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+  @keyframes vl-up { to { transform: translateY(-50%); } }
+  .vl-hero::after { content: ''; position: absolute; left: 30%; bottom: -60%; width: 60%; height: 100%; background: radial-gradient(closest-side, rgba(240, 90, 40, 0.35), transparent); pointer-events: none; }
+  .vl-search { position: relative; display: flex; align-items: center; }
+  .vl-search svg { position: absolute; left: 20px; width: 22px; height: 22px; stroke: var(--muted); fill: none; stroke-width: 2.2; pointer-events: none; }
+  .vl-search input { width: 100%; font: 500 1.05rem var(--font); padding: 18px 22px 18px 56px; border-radius: 999px; border: 2px solid transparent; background: #fff; color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .vl-search input:focus { border-color: var(--brand); box-shadow: 0 0 0 5px rgba(240, 90, 40, 0.25); }
+
+  /* Layout: course list on the left, results on the right */
+  .vl-lay { display: grid; grid-template-columns: 270px 1fr; gap: 32px; padding-top: 30px; padding-bottom: 80px; align-items: start; }
+  .vl-main { min-width: 0; }
+  .vl-side { position: sticky; top: 88px; display: grid; gap: 14px; z-index: 5; }
+  .vl-dd { position: relative; }
+  .vl-dd summary { list-style: none; cursor: pointer; display: grid; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 44px 12px 14px; position: relative; transition: border-color 0.2s, box-shadow 0.2s; }
+  .vl-dd summary::-webkit-details-marker { display: none; }
+  .vl-dd summary::after { content: ''; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-right: 2.5px solid var(--brand); border-bottom: 2.5px solid var(--brand); transform: translateY(-70%) rotate(45deg); transition: transform 0.25s; }
+  .vl-dd[open] summary::after { transform: translateY(-30%) rotate(225deg); }
+  .vl-dd summary:hover, .vl-dd[open] summary { border-color: var(--brand-2); }
+  .vl-dd[open] summary { box-shadow: 0 0 0 4px rgba(240, 90, 40, 0.15); }
+  .vl-dd summary:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .vl-dd .lab { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .vl-dd .cur { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); min-width: 0; }
+  .vl-dd .cur { font-size: 0.95rem; }
+  .vl-dd .cur .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vl-dd .cur .n { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+  .vl-opts { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 10; display: grid; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 8px; box-shadow: 0 20px 44px rgba(42, 26, 18, 0.18); max-height: min(440px, calc(100vh - 260px)); overflow: auto; scrollbar-width: thin; animation: vl-drop 0.2s ease both; }
+  @keyframes vl-drop { from { opacity: 0; transform: translateY(-6px); } }
+  .vl-opts button { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; background: #fff; border: 1px solid transparent; border-radius: 12px; padding: 7px 10px; font-weight: 600; font-size: 0.92rem; color: var(--text); line-height: 1.35; transition: background 0.2s, color 0.2s, transform 0.2s; }
+  .vl-opts button:hover { background: var(--bg); transform: translateX(3px); }
+  .vl-dd .nm { flex: 1; min-width: 0; }
+  .vl-opts .n { font-size: 0.75rem; color: var(--muted); }
+  .vl-dd .mono { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--brand-soft); color: var(--brand-deep); font: 400 0.75rem var(--font-brand); flex: none; transition: background 0.2s, color 0.2s; }
+  .vl-opts button:nth-child(3n + 2) .mono { background: var(--brown); color: var(--brand-2); }
+  .vl-opts button:nth-child(3n) .mono { background: #ffe9c7; color: #a65b00; }
+  .vl-opts button.on { background: var(--brand); color: #fff; }
+  .vl-opts button.on .n { color: #fff; }
+  .vl-opts button.on .mono { background: #fff; color: var(--brand-deep); }
+
+  .vl-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin-bottom: 18px; }
+  .vl-head h2 { margin: 0; font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); font-family: var(--font-brand); font-weight: 400; color: var(--brand-deep); line-height: 1.2; }
+  .vl-head h2 :global(.l-ta) { font-family: 'Noto Sans Tamil', var(--font); font-weight: 800; }
+  .vl-head h2:empty { display: none; }
+  .vl-count { color: var(--muted); font-weight: 600; margin: 0; }
+  .vl-count :global(b) { color: var(--text); }
+
+  /* Video cards: course colour on top, course badge, play button on hover */
+  .vl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 20px; }
+  .vl-grid :global(.vc) { display: flex; flex-direction: column; gap: 8px; color: var(--text); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--cc); border-radius: 18px; padding: 10px 10px 14px; transition: transform 0.3s, box-shadow 0.3s; animation: vl-in 0.45s ease both; animation-delay: calc(var(--k, 0) * 25ms); }
+  .vl-grid :global(.vc:hover) { text-decoration: none; transform: translateY(-6px); box-shadow: 0 18px 36px rgba(200, 67, 26, 0.15); }
+  @keyframes vl-in { from { opacity: 0; transform: translateY(14px); } }
+  .vl-grid :global(.th) { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #e9ddd5; }
+  .vl-grid :global(.th img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+  .vl-grid :global(.play) { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(42, 26, 18, 0.35); opacity: 0; transition: opacity 0.25s; }
+  .vl-grid :global(.play > span) { width: 54px; height: 54px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; transform: scale(0.7); transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3); }
+  .vl-grid :global(.play svg) { width: 22px; fill: #fff; margin-left: 3px; }
+  .vl-grid :global(.vc:hover .th img) { transform: scale(1.06); }
+  .vl-grid :global(.vc:hover .play) { opacity: 1; }
+  .vl-grid :global(.vc:hover .play > span) { transform: scale(1); }
+  .vl-grid :global(.lg) { position: absolute; right: 8px; top: 8px; background: #fff; color: var(--brand-deep); font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+  .vl-grid :global(.vc-course) { display: flex; align-items: center; gap: 8px; padding: 0 6px; font-size: 0.8rem; font-weight: 700; }
+  .vl-grid :global(.mb) { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--cb); color: var(--cf); font: 400 0.65rem var(--font-brand); flex: none; }
+  .vl-grid :global(h3) { margin: 0; padding: 0 6px; font-size: 0.98rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; transition: color 0.2s; }
+  .vl-grid :global(.vc:hover h3) { color: var(--brand-deep); }
+  .vl-grid :global(.vc-meta) { padding: 0 6px; font-size: 0.82rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .vl-more { text-align: center; margin-top: 34px; }
+
+  @media (max-width: 900px) {
+    .vl-hero .wrap { grid-template-columns: 1fr; padding-top: 40px; padding-bottom: 40px; }
+    .vl-wall { width: 100%; right: -40%; opacity: 0.3; }
+    .vl-lay { grid-template-columns: 1fr; padding-top: 22px; }
+    .vl-side { position: relative; top: 0; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .vl-opts { max-height: 60vh; }
+    .vl-grid { grid-template-columns: repeat(2, 1fr); gap: 20px 14px; }
+  }
+  @media (max-width: 600px) {
+    .vl-side { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 460px) { .vl-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vl-col, .vl-grid :global(.vc) { animation: none; }
+  }
+</style>
