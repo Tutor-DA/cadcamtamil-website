@@ -95,7 +95,7 @@ const videosEn = `${n}+ free video lessons on AutoCAD, PTC Creo, SolidWorks, Sie
               <h3 class="brand-font">{f.name}</h3>
               <small>{f.qual}</small>
               <p class="hl"><T ta={f.headlineTa} en={f.headline} /></p>
-              {f.intro && <p class="bio"><T ta={f.introTa || f.intro} en={f.intro} />{f.quote && <q>{f.quote}</q>}</p>}
+              {f.intro && <p class="bio"><T ta={f.introTa || f.intro} en={f.intro} />{f.quote && <q><T ta={f.quoteTa || f.quote} en={f.quote} /></q>}</p>}
               {f.bio && <p class="bio"><T ta={f.bioTa} en={f.bio} /></p>}
               {f.highlights.length > 0 && <ul class="certs">{f.highlights.map((h) => <li>{h}</li>)}</ul>}
               {f.link && <a class="btn small" href={f.link} rel="noopener"><T ta="முழு விவரம் →" en="Full profile →" /></a>}

@@ -42,14 +42,16 @@ export const SITE = {
       roleTa: 'இணை நிறுவனர்',
       photo: '/img/team/prabaharan.webp',
       qual: 'M.E. (CAD/CAM Engineering)',
-      headline: 'CAD/CAM trainer and webinar speaker',
-      headlineTa: 'CAD/CAM பயிற்றுநர் மற்றும் webinar பேச்சாளர்',
-      // Intro and quote supplied by the client, Dec 2026 (English only so far: the Tamil view shows the same text).
+      headline: 'Engineering educator and researcher',
+      headlineTa: 'பொறியியல் கல்வியாளர் மற்றும் ஆராய்ச்சியாளர்',
+      // Intro and quote supplied by the client, Dec 2026. Tamil: our translation, for the client to check.
       intro: 'Dr. T. Prabaharan is a passionate engineering educator and researcher who believes that knowledge grows when shared. His mission is to make engineering education simple, practical, and accessible to all.',
-      introTa: '',
+      introTa: 'Dr. T. பிரபாகரன் ஆர்வமிக்க பொறியியல் கல்வியாளர் மற்றும் ஆராய்ச்சியாளர். பகிர்ந்தால்தான் அறிவு வளரும் என்பது அவரது நம்பிக்கை. பொறியியல் கல்வியை எளிமையாகவும், நடைமுறைக்கு ஏற்றதாகவும், அனைவருக்கும் கிடைப்பதாகவும் ஆக்குவதே அவரது இலக்கு.',
       quote: 'Engineering Knowledge for Everyone, Beyond Language and Boundaries.',
-      bio: 'Co-founder of Cad Cam Tamil. Teaches CAD/CAM and GD&T on the channel and leads the Cad Cam Tamil webinars.',
-      bioTa: 'Cad Cam Tamil-இன் இணை நிறுவனர். Channel-இல் CAD/CAM மற்றும் GD&T கற்பிக்கிறார்; Cad Cam Tamil webinars-ஐ வழிநடத்துகிறார்.',
+      quoteTa: 'மொழி, எல்லைகளைக் கடந்து அனைவருக்கும் பொறியியல் அறிவு.',
+      // His own intro above replaces the earlier placeholder bio (client, 7 Dec 2026).
+      bio: '',
+      bioTa: '',
       highlights: [],
       link: '',
     },
