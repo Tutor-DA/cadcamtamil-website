@@ -25,7 +25,7 @@ const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
           <p><T ta="இலவச வீடியோ பாடநெறிகள். நீங்கள் தயாரானதும் சான்றிதழ்." en="Free video courses. Certificates when you are ready." /></p>
         </div>
         <div class="cf-tabs">
-          <span class="cf-owl" aria-hidden="true"><img src={link('/img/owl.webp')} alt="" width="88" height="88" /></span>
+          <span class="cf-owl" aria-hidden="true"><span class="cf-fly"><span class="cf-bob"><span class="cf-wing l"><svg viewBox="0 0 40 30"><path d="M38 6C26 0 8 2 2 14c6-2 10-1 13 1-5 1-9 4-10 9 5-3 10-4 14-3-2 2-3 5-3 8 6-6 14-9 22-10z" fill="#7a4a26"/><path d="M36 9C27 6 16 8 9 14M34 14c-8-1-15 1-19 6" stroke="#b07a44" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><span class="cf-wing r"><svg viewBox="0 0 40 30"><path d="M38 6C26 0 8 2 2 14c6-2 10-1 13 1-5 1-9 4-10 9 5-3 10-4 14-3-2 2-3 5-3 8 6-6 14-9 22-10z" fill="#7a4a26"/><path d="M36 9C27 6 16 8 9 14M34 14c-8-1-15 1-19 6" stroke="#b07a44" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><img src={link('/img/owl.webp')} alt="" width="88" height="88" /></span></span></span>
           {groups.map((g, i) => <a href={`#${g.id}`} data-g={g.id} class={i ? '' : 'on'}><T ta={g.tab[0]} en={g.tab[1]} /><span class="k">{g.list.length}</span></a>)}
         </div>
       </div>
@@ -89,6 +89,48 @@ const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
     });
     show(location.hash === '#english' ? 'english' : 'tamil');
     started = true;
+
+    // Tricks: every few seconds the owl loops, rolls, dives to the tabs or zig-zags, scattering sparkles.
+    const fly = root.querySelector<HTMLElement>('.cf-fly');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const TRICKS = ['t-loop', 't-roll', 't-dive', 't-zip'];
+    let n = 0;
+    let busy = false;
+    const sparkle = () => {
+      if (!owl) return;
+      for (let i = 0; i < 6; i++) {
+        const sp = document.createElement('i');
+        sp.className = 'cf-spark';
+        const a = (Math.PI * 2 * i) / 6 + Math.random() * 0.6;
+        sp.style.setProperty('--dx', `${Math.cos(a) * (36 + Math.random() * 22)}px`);
+        sp.style.setProperty('--dy', `${Math.sin(a) * (30 + Math.random() * 18) - 14}px`);
+        owl.appendChild(sp);
+        sp.addEventListener('animationend', () => sp.remove());
+      }
+    };
+    const trick = (name = TRICKS[n++ % TRICKS.length]) => {
+      if (!fly || calm || busy || document.hidden) return;
+      busy = true;
+      fly.classList.add(name);
+      sparkle();
+      fly.addEventListener('animationend', function done(e) {
+        if (e.target !== fly) return;
+        fly.classList.remove(name); busy = false; fly.removeEventListener('animationend', done);
+      });
+    };
+    if (owl && !calm) {
+      setInterval(() => trick(), 5200);
+      owl.addEventListener('click', () => trick());
+      // Lean toward the pointer while it moves over the header.
+      const hero = root.querySelector<HTMLElement>('.cf-hero')!;
+      hero.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || (e.target as HTMLElement).closest('.cf-tabs a')) return;
+        const r = owl.getBoundingClientRect();
+        const d = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 260));
+        owl.style.setProperty('--lean', d.toFixed(2));
+      });
+      hero.addEventListener('pointerleave', () => lean(active()));
+    }
   </script>
 </Base>
 
@@ -108,12 +150,35 @@ const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
   .cf-tabs a.on .k { background: rgba(255, 255, 255, 0.25); color: #fff; }
   /* Owl perched above the middle of the tabs: drops in, looks around, leans toward the tab under the pointer,
      and spins in the air when the language changes. */
-  .cf-owl { --lean: -1; position: absolute; left: 50%; bottom: calc(100% + 26px); width: 88px; margin-left: -44px; pointer-events: none; transform: translateX(calc(var(--lean) * 8px)) rotate(calc(var(--lean) * 9deg)); transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
-  .cf-owl img { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); transform-origin: 50% 100%; animation: cf-drop 0.9s cubic-bezier(0.3, 0, 0.3, 1) both, cf-float 4s ease-in-out 0.9s infinite; }
-  .cf-owl.jump img { animation: cf-spin 0.75s cubic-bezier(0.3, 0, 0.3, 1), cf-float 4s ease-in-out 0.75s infinite; }
+  .cf-owl { --lean: -1; position: absolute; left: 50%; bottom: calc(100% + 26px); width: 88px; margin-left: -44px; transform: translateX(calc(var(--lean) * 10px)) rotate(calc(var(--lean) * 10deg)); transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); cursor: pointer; z-index: 2; }
+  .cf-fly { position: relative; display: block; }
+  .cf-owl img { position: relative; z-index: 1; display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.35)); }
+  .cf-bob { position: relative; display: block; transform-origin: 50% 100%; animation: cf-drop 0.9s cubic-bezier(0.3, 0, 0.3, 1) both, cf-float 4s ease-in-out 0.9s infinite; }
+  .cf-owl.jump .cf-bob { animation: cf-spin 0.75s cubic-bezier(0.3, 0, 0.3, 1), cf-float 4s ease-in-out 0.75s infinite; }
+  /* Wings flap behind the owl so it really hovers */
+  .cf-wing { position: absolute; top: 34%; width: 40px; z-index: 0; }
+  .cf-wing svg { display: block; width: 100%; height: auto; transform-origin: 95% 30%; animation: cf-flap 0.26s ease-in-out infinite alternate; }
+  .cf-wing.l { left: -22px; }
+  .cf-wing.r { right: -22px; transform: scaleX(-1); }
+  .cf-wing.r svg { animation-delay: -0.02s; }
+  .cf-fly[class*='t-'] .cf-wing svg { animation-duration: 0.14s; }
+  @keyframes cf-flap { from { transform: rotate(-28deg) scaleY(1.05); } to { transform: rotate(18deg) scaleY(0.7); } }
+  /* Tricks */
+  .cf-fly.t-loop { animation: t-loop 1.3s cubic-bezier(0.45, 0, 0.55, 1); }
+  .cf-fly.t-roll { animation: t-roll 1s cubic-bezier(0.45, 0, 0.55, 1); }
+  .cf-fly.t-dive { animation: t-dive 1.1s cubic-bezier(0.45, 0, 0.55, 1); }
+  .cf-fly.t-zip { animation: t-zip 1.5s cubic-bezier(0.45, 0, 0.55, 1); }
+  @keyframes t-loop { 0% { transform: none; } 25% { transform: translate(26px, -22px) rotate(25deg); } 50% { transform: translate(0, -44px) rotate(0deg) scale(1.08); } 75% { transform: translate(-26px, -22px) rotate(-25deg); } 100% { transform: none; } }
+  @keyframes t-roll { 0% { transform: none; } 20% { transform: translateY(-20px) scale(1.05); } 70% { transform: translateY(-20px) rotate(360deg) scale(1.05); } 100% { transform: rotate(360deg); } }
+  @keyframes t-dive { 0% { transform: none; } 15% { transform: translateY(-14px); } 45% { transform: translateY(24px) scaleY(0.86) scaleX(1.1); } 60% { transform: translateY(18px) rotate(-6deg); } 72% { transform: translateY(18px) rotate(6deg); } 100% { transform: none; } }
+  @keyframes t-zip { 0% { transform: none; } 20% { transform: translate(70px, -12px) rotate(18deg); } 45% { transform: translate(-70px, -20px) rotate(-18deg); } 70% { transform: translate(40px, -8px) rotate(10deg); } 100% { transform: none; } }
+  /* Sparkles thrown off during a trick */
+  .cf-owl :global(.cf-spark) { position: absolute; left: 50%; top: 45%; width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--brand-2); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); pointer-events: none; animation: cf-spark 0.8s ease-out forwards; }
+  .cf-owl :global(.cf-spark:nth-child(odd)) { background: #ffd34d; width: 7px; height: 7px; }
+  @keyframes cf-spark { from { transform: translate(0, 0) scale(0.4) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(180deg); opacity: 0; } }
   /* Soft shadow on the tabs under the floating owl */
   .cf-owl::before { content: ''; position: absolute; left: 50%; bottom: -30px; width: 56px; height: 9px; margin-left: -28px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); animation: cf-shadow 4s ease-in-out 0.9s infinite; }
-  .cf-owl::after { content: ''; position: absolute; left: 50%; bottom: -2px; width: 90px; height: 20px; margin-left: -45px; border-radius: 50%; border: 2px solid var(--brand-2); opacity: 0; transform: scale(0.3); }
+  .cf-owl::after { content: ''; position: absolute; left: 50%; bottom: -2px; width: 90px; height: 20px; margin-left: -45px; border-radius: 50%; border: 2px solid var(--brand-2); opacity: 0; transform: scale(0.3); pointer-events: none; }
   .cf-owl.jump::after { animation: cf-ring 0.5s ease-out 0.6s; }
   @keyframes cf-drop { 0% { transform: translateY(-80px); opacity: 0; } 55% { transform: translateY(0) scaleY(0.84) scaleX(1.1); opacity: 1; } 75% { transform: translateY(-10px); } 100% { transform: none; } }
   @keyframes cf-float { 0%, 100% { transform: none; } 25% { transform: translateY(-10px) rotate(-7deg); } 50% { transform: translateY(-2px); } 75% { transform: translateY(-10px) rotate(7deg); } }
@@ -153,6 +218,6 @@ const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
   }
   @media (prefers-reduced-motion: reduce) {
     .cf-fold { animation: none; }
-    .cf-paper, .cf-front, .cf-owl, .cf-owl img, .cf-owl::before { transition: none; animation: none; }
+    .cf-paper, .cf-front, .cf-owl, .cf-bob, .cf-owl::before, .cf-wing svg { transition: none; animation: none; }
   }
 </style>
