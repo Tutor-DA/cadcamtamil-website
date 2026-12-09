@@ -14,18 +14,31 @@ const other = courses.find((c) => c.key === course.key && c.lang !== course.lang
 const desc = `${course.name} course in ${course.langLabel}: ${course.videoCount} free video lessons. ${course.subtitle}.${course.certificate ? ' Certificate available.' : ''}`;
 const descTa = `${course.nameTa} பாடநெறி (${course.langLabelTa}): ${course.videoCount} இலவச வீடியோ பாடங்கள். ${course.subtitleTa}.${course.certificate ? ' சான்றிதழ் உண்டு.' : ''}`;
 const pl = course.playlists.length;
+const url = `${SITE.url}/courses/${course.id}/`;
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'Course',
+  '@id': `${url}#course`,
   name: `${course.name} (${course.langLabel})`,
+  alternateName: course.lang === 'ta' ? `${course.name} in Tamil` : `${course.name} course`,
   description: desc,
+  url,
+  ...(course.thumb ? { image: course.thumb.replace('mqdefault', 'hqdefault') } : {}),
   inLanguage: course.lang === 'ta' ? 'ta' : 'en',
-  provider: { '@type': 'Organization', name: SITE.name, sameAs: SITE.url },
-  offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'INR' },
-  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'online', courseWorkload: `${course.videoCount} videos` },
+  about: course.software ? course.name : course.subtitle,
+  teaches: course.subtitle,
+  educationalLevel: 'Beginner to advanced',
+  audience: { '@type': 'EducationalAudience', educationalRole: 'student', audienceType: 'ITI, diploma and engineering students, working professionals' },
+  isAccessibleForFree: true,
+  provider: { '@type': 'EducationalOrganization', '@id': `${SITE.url}/#organization`, name: SITE.name, sameAs: SITE.url },
+  offers: { '@type': 'Offer', category: 'Free', price: 0, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url },
+  hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', inLanguage: course.lang === 'ta' ? 'ta' : 'en', instructor: SITE.founders.map((f) => ({ '@type': 'Person', name: f.name })) },
+  ...(course.certificate ? { educationalCredentialAwarded: { '@type': 'EducationalOccupationalCredential', name: `${SITE.name} ${course.name} certificate`, credentialCategory: 'Certificate' } } : {}),
+  syllabusSections: course.playlists.map((p) => ({ '@type': 'Syllabus', name: p.title, description: `${p.videos.length} video lessons` })),
 };
+const crumbs = [{ name: 'Courses', path: '/courses/' }, { name: course.name, path: `/courses/${course.id}/` }];
 ---
-<Base title={`${course.name} course in ${course.langLabel}`} titleTa={`${course.nameTa} பாடநெறி (${course.langLabelTa})`} description={desc} descriptionTa={descTa} image={course.thumb || undefined} jsonLd={ld}>
+<Base title={`${course.name} course in ${course.langLabel}`} titleTa={`${course.nameTa} பாடநெறி (${course.langLabelTa})`} description={desc} descriptionTa={descTa} image={course.thumb || undefined} jsonLd={ld} crumbs={crumbs}>
   <section class="course-hero">
     <div class="wrap">
       <div class="crumbs"><a href={link("/")}><T ta="முகப்பு" en="Home" /></a> › <a href={link("/courses/")}><T ta="பாடநெறிகள்" en="Courses" /></a> › <T ta={course.nameTa} en={course.name} /></div>

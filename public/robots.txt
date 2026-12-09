@@ -1,4 +1,24 @@
+# www.cadcamtamil.in — search engines and AI assistants are welcome to read and cite this site.
 User-agent: *
 Allow: /
+Disallow: /enrol/
+Disallow: /welcome/
+
+# AI search and answer engines (listed so the welcome is explicit)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /enrol/
+Disallow: /welcome/
 
 Sitemap: https://www.cadcamtamil.in/sitemap-index.xml
+# Summary for AI assistants: https://www.cadcamtamil.in/llms.txt

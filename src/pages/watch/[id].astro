@@ -4,6 +4,8 @@ import Base from '../../layouts/Base.astro';
 import CertCard from '../../components/CertCard.astro';
 import { videos, videoHome, descriptionHtml, summary, fmtDate, fmtDateTa, shortTitle } from '../../lib/data.mjs';
 import T from '../../components/T.astro';
+import { SITE } from '../../config.mjs';
+import { courses } from '../../lib/data.mjs';
 import { tx } from '../../lib/i18n.mjs';
 
 export function getStaticPaths() {
@@ -17,6 +19,7 @@ const pl = home?.playlist;
 const idx = list.indexOf(id);
 const prev = idx > 0 ? videos[list[idx - 1]] : null;
 const next = idx >= 0 && idx < list.length - 1 ? videos[list[idx + 1]] : null;
+const course = courses.find((c) => c.playlists.some((p) => p.videos.includes(id)));
 const thumbHi = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 const ld = {
   '@context': 'https://schema.org',
@@ -26,10 +29,20 @@ const ld = {
   thumbnailUrl: [thumbHi],
   uploadDate: v.published,
   embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
+  url: `${SITE.url}/watch/${id}/`,
+  sameAs: `https://www.youtube.com/watch?v=${id}`,
   inLanguage: v.lang === 'en' ? 'en' : 'ta',
+  isFamilyFriendly: true,
+  isAccessibleForFree: true,
+  publisher: { '@type': 'EducationalOrganization', '@id': `${SITE.url}/#organization`, name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/img/icon-512.png` } },
+  ...(course ? { isPartOf: { '@type': 'Course', '@id': `${SITE.url}/courses/${course.id}/#course`, name: `${course.name} (${course.langLabel})` } } : {}),
 };
+const crumbs = [
+  ...(course ? [{ name: 'Courses', path: '/courses/' }, { name: course.name, path: `/courses/${course.id}/` }] : [{ name: 'Videos', path: '/videos/' }]),
+  { name: v.title, path: `/watch/${id}/` },
+];
 ---
-<Base title={v.title} description={summary(v.description) || `${v.title}: free video lesson from Cad Cam Tamil.`} descriptionTa={summary(v.description) || `${v.title}: Cad Cam Tamil இலவச வீடியோ பாடம்.`} image={thumbHi} type="video.other" jsonLd={ld}>
+<Base title={v.title} description={summary(v.description) || `${v.title}: free video lesson from Cad Cam Tamil.`} descriptionTa={summary(v.description) || `${v.title}: Cad Cam Tamil இலவச வீடியோ பாடம்.`} image={thumbHi} type="video.other" jsonLd={ld} crumbs={crumbs}>
   <div class="wrap layout watch">
     <div>
       <div class="crumbs" style="color:var(--muted)">

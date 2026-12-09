@@ -14,9 +14,18 @@ const groups = [
 const mono = (en) => { const w = en.replace(/[^A-Za-z0-9& ]/g, ' ').split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : en.slice(0, 2)).toUpperCase(); };
 // Folder colours: [folder, text], taken in turn.
 const COL = [['#f05a28', '#fff'], ['#2a1a12', '#f7864f'], ['#ffe9c7', '#a65b00'], ['#c8431a', '#fff'], ['#fde3d6', '#c8431a'], ['#5a3a2a', '#ffd9c4'], ['#f7864f', '#2a1a12'], ['#e0a100', '#2a1a12']];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Cad Cam Tamil courses',
+  itemListElement: [...ta, ...en].map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, url: `https://www.cadcamtamil.in/courses/${c.id}/`,
+    name: `${c.name} (${c.langLabel})`,
+  })),
+};
 const DARK = new Set(['#f05a28', '#2a1a12', '#c8431a', '#5a3a2a']);
 ---
-<Base title="All courses" titleTa="அனைத்து பாடநெறிகள்" description="Free CAD, CAM and CAE video courses in Tamil and English, with certificates." descriptionTa="தமிழிலும் ஆங்கிலத்திலும் இலவச CAD, CAM, CAE வீடியோ பாடநெறிகள், சான்றிதழுடன்.">
+<Base title="All courses" titleTa="அனைத்து பாடநெறிகள்" description="Free CAD, CAM and CAE video courses in Tamil and English, with certificates." descriptionTa="தமிழிலும் ஆங்கிலத்திலும் இலவச CAD, CAM, CAE வீடியோ பாடநெறிகள், சான்றிதழுடன்." jsonLd={itemList} crumbs={[{ name: 'Courses', path: '/courses/' }]}>
   <div class="cf">
     <section class="cf-hero">
       <div class="wrap">

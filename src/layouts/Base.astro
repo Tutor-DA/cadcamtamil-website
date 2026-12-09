@@ -22,8 +22,10 @@ interface Props {
   noindex?: boolean;
   /** Home page only: open the daily welcome tour (/welcome/) once a day. */
   intro?: boolean;
+  /** Breadcrumb trail after Home, for BreadcrumbList structured data: [{ name, path }]. */
+  crumbs?: { name: string; path: string }[];
 }
-const { title, titleTa = title, description, descriptionTa, image = '/img/og.png', type = 'website', jsonLd, noindex = false, intro = false } = Astro.props;
+const { title, titleTa = title, description, descriptionTa, image = '/img/og.png', type = 'website', jsonLd, noindex = false, intro = false, crumbs } = Astro.props;
 // Once a day (IST) the home page opens the welcome tour first, like tutorda.org. Not for bots, not when
 // coming from another page of this site, not with ?intro=skip. ?intro=show replays it.
 const INTRO_SCRIPT = `(function(){try{var q=location.search,ls=localStorage,d=new Date(Date.now()+198e5).toISOString().slice(0,10),w=${JSON.stringify(link('/welcome/'))};if(/[?&]intro=show/.test(q)){location.replace(w);return;}if(/[?&]intro=skip/.test(q)){ls.setItem('cct-intro-day',d);return;}if(ls.getItem('cct-intro-day')===d)return;if(/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|whatsapp/i.test(navigator.userAgent))return;if(document.referrer&&new URL(document.referrer).host===location.host)return;location.replace(w);}catch(e){}})();`;
@@ -46,17 +48,45 @@ const nav = [
   { href: '/contact/', ta: 'தொடர்புக்கு', en: 'Contact' },
 ];
 const isOn = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const ORG_ID = `${SITE.url}/#organization`;
 const org = {
   '@context': 'https://schema.org',
   '@type': 'EducationalOrganization',
+  '@id': ORG_ID,
   name: SITE.name,
+  alternateName: ['CadCamTamil', 'கேட் கேம் தமிழ்', 'Cad Cam Engg'],
   url: SITE.url,
   logo: new URL('/img/icon-512.png', SITE.url).href,
+  image: new URL('/img/og.png', SITE.url).href,
+  description: SITE.description,
   slogan: SITE.tagline,
   email: SITE.email,
-  sameAs: Object.values(SITE.social),
+  telephone: SITE.phone,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SITE.email, telephone: SITE.phone, availableLanguage: ['Tamil', 'English'] },
+  founder: SITE.founders.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.role, ...(f.link ? { url: f.link } : {}) })),
+  knowsAbout: ['CAD', 'CAM', 'CAE', 'AutoCAD', 'SolidWorks', 'PTC Creo', 'Siemens NX', 'CATIA', 'Fusion 360', 'GD&T', 'Engineering drawing', 'CNC programming', 'Ansys', 'FEA', '3D printing'],
+  knowsLanguage: ['ta', 'en'],
+  areaServed: [{ '@type': 'Country', name: 'India' }, 'Worldwide'],
+  address: { '@type': 'PostalAddress', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+  identifier: { '@type': 'PropertyValue', propertyID: 'UDYAM', value: SITE.udyam },
+  sameAs: [...Object.values(SITE.social), ...SITE.founders.map((f) => f.link).filter(Boolean)],
 };
-const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  name: SITE.name,
+  url: SITE.url,
+  inLanguage: ['ta', 'en'],
+  publisher: { '@id': ORG_ID },
+  potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE.url}/videos/?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+};
+const breadcrumb = crumbs?.length ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(c.path, SITE.url).href })),
+} : null;
+const ld = [org, ...(path === '/' ? [website] : []), ...(breadcrumb ? [breadcrumb] : []), ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 ---
 <!doctype html>
 <html lang="ta">
@@ -68,7 +98,8 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <title data-t={tx({ text: [fullTitleTa, fullTitle] })}>{fullTitleTa}</title>
     <meta name="description" content={metaDesc} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="author" content={SITE.name} />
     <meta name="theme-color" content="#F05A28" />
     <link rel="icon" type="image/png" href={link("/favicon.png")} />
     <link rel="apple-touch-icon" href={link("/apple-touch-icon.png")} />
@@ -81,7 +112,12 @@ const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])]
     <meta property="og:locale:alternate" content="en_IN" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={fullTitle} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitleTa} />
+    <meta name="twitter:description" content={metaDesc} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="alternate" type="text/plain" title="LLM summary" href={link("/llms.txt")} />
     <link rel="preconnect" href="https://i.ytimg.com" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
     {SITE.adsenseClient && (

@@ -36,8 +36,16 @@ const certNames = ['autocad', 'solidworks', 'creo', 'nx', 'gdt', 'catia', 'drawi
   .map((id) => courses.find((c) => c.id === id)?.name).filter(Boolean);
 const issued = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 const owl = link('/img/owl.webp');
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.flatMap(([qTa, aTa, q, a]) => [
+    { '@type': 'Question', name: q, inLanguage: 'en', acceptedAnswer: { '@type': 'Answer', text: a } },
+    { '@type': 'Question', name: qTa, inLanguage: 'ta', acceptedAnswer: { '@type': 'Answer', text: aTa } },
+  ]),
+};
 ---
-<Base title="Get certified" titleTa="சான்றிதழ் பெறுக" description="Earn a Cad Cam Tamil certificate in AutoCAD, SolidWorks, Creo, NX, GD&T and more. Online assessments and verifiable certificates." descriptionTa="AutoCAD, SolidWorks, Creo, NX, GD&T மற்றும் பலவற்றில் Cad Cam Tamil சான்றிதழ் பெறுங்கள். Online assessment, சரிபார்க்கக்கூடிய சான்றிதழ்.">
+<Base title="Get certified" titleTa="சான்றிதழ் பெறுக" description="Earn a Cad Cam Tamil certificate in AutoCAD, SolidWorks, Creo, NX, GD&T and more. Online assessments and verifiable certificates." descriptionTa="AutoCAD, SolidWorks, Creo, NX, GD&T மற்றும் பலவற்றில் Cad Cam Tamil சான்றிதழ் பெறுங்கள். Online assessment, சரிபார்க்கக்கூடிய சான்றிதழ்." jsonLd={faqLd} crumbs={[{ name: 'Get certified', path: '/certification/' }]}>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="ca-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></symbol>
     <symbol id="ca-video" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8l5 3-5 3z"/><path d="M8 21h8"/></symbol>
