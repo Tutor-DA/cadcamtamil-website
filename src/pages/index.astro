@@ -268,10 +268,9 @@ const DWPOS = [[4, 8, 110, 0], [36, 70, 150, -6], [60, 6, 130, 8], [86, 60, 100,
   const stage = document.getElementById('hx-stage');
   const cv = document.getElementById('hx-cv') as HTMLCanvasElement | null;
   const ctx = cv?.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Count-up for the numbers bar (the real values are already in the HTML).
-  if (!still) {
+  {
     document.querySelectorAll<HTMLElement>('.hx-stats [data-n]').forEach((el) => {
       const n = Number(el.dataset.n), s = el.dataset.s ?? '', fin = el.textContent;
       el.textContent = '0' + s;
@@ -358,8 +357,7 @@ const DWPOS = [[4, 8, 110, 0], [36, 70, 150, -6], [60, 6, 130, 8], [86, 60, 100,
     const frame = (now: number) => {
       if (visible || drag) {
         ctx.clearRect(0, 0, W, H);
-        if (still) { PLATE.k = BOSS.k = 1; draw(); }
-        else {
+        {
           const p = ((now - t0) / 1000) % 10;
           if (!drag) ay += 0.005;
           PLATE.k = ease((p - 2.2) / 1.3); BOSS.k = ease((p - 3.6) / 1.1);
