@@ -7,7 +7,7 @@
  * A course key missing here falls back to the common login link.
  */
 export const MOODLE_HOME = 'https://moodle.tutorda.org';
-export const MOODLE_DEFAULT = 'https://moodle.tutorda.org/login/index.php';
+export const MOODLE_DEFAULT = 'https://moodle.tutorda.org/course/index.php?categoryid=59';
 
 export const MOODLE_COURSE_LINKS = {
   // Tamil courses (CAD-CAM Tamil category on moodle.tutorda.org)
